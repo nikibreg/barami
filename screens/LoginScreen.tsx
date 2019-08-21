@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ImageBackground, KeyboardAvoidingView, StyleSheet, Text, TextInput, TouchableOpacity, View, AsyncStorage } from 'react-native';
+import { ImageBackground, KeyboardAvoidingView, StyleSheet, Text, TextInput, TouchableOpacity, View, AsyncStorage, Animated, Easing } from 'react-native';
 import colors from "../constants/Colors";
 import layout from "../constants/Layout";
 import { isTrue } from "../constants/API"
@@ -14,12 +14,23 @@ interface IApiResponse {
   "USER_ID": string,
   "error": string,
 }
+const AnimatedKeyboardAvoidingView = Animated.createAnimatedComponent(KeyboardAvoidingView);
 
 export default class LoginScreen extends React.Component {
-  state = { valid: false }
-  form = {
-    EMAIL: "",
-    PASSWORD: ""
+  animatedValues = {
+    translateX: null,
+    borderColor: null
+  }
+  state = { valid: false };
+  form;
+  constructor(props) {
+    super(props);
+    this.animatedValues.borderColor = new Animated.Value(0)
+    this.animatedValues.translateX = new Animated.Value(0)
+    this.form = {
+      EMAIL: "",
+      PASSWORD: ""
+    }
   }
 
   async login() {
@@ -69,6 +80,17 @@ export default class LoginScreen extends React.Component {
 
   handleError() {
     console.log("error")
+    this.onChangeText("PASSWORD", "")
+    this.errorAnimation(this.animatedValues.translateX, true);
+    this.errorAnimation(this.animatedValues.borderColor, false);
+  }
+
+  errorAnimation(animatedValue, useNativeDriver) {
+    // Animation consists of a sequence of steps
+    Animated.sequence([
+      Animated.timing(animatedValue, { toValue: 1.0, duration: 50, easing: Easing.linear, useNativeDriver }),
+      Animated.timing(animatedValue, { toValue: 0, duration: 50, easing: Easing.linear, useNativeDriver }),
+    ]).start()
   }
 
   render = () => (
@@ -85,22 +107,41 @@ export default class LoginScreen extends React.Component {
         style={styles.logoContainer}
         source={require("../assets/images/logo-blue.png")}>
       </ImageBackground>
-      <KeyboardAvoidingView style={styles.loginContainer}
+      <AnimatedKeyboardAvoidingView
         enabled
-        behavior="padding">
-        <View style={styles.inputsContainer}>
+        behavior="padding"
+        style={[styles.loginContainer, styles.center,
+        {
+          transform: [{
+            translateY: this.animatedValues.translateX.interpolate({
+              inputRange: [-1, 1],
+              outputRange: [30, -30]
+            })
+          }]
+        }
+        ]}>
+
+        <Animated.View
+          style={[styles.inputsContainer  , {
+            borderColor: this.animatedValues.borderColor.interpolate({
+              inputRange: [0, 1],
+              outputRange: ["rgb(246, 248, 250)", "rgb(255, 0, 0)"]
+            })
+          }]}>
           <TextInput style={styles.input}
             placeholder={"ელ. ფოსტა"}
             textContentType="emailAddress"
+            value={this.form.EMAIL}
             onChangeText={(e) => this.onChangeText("EMAIL", e)}
           ></TextInput>
           <TextInput style={[styles.input, styles.noBorder]}
             placeholder={"პაროლი"}
             textContentType="password"
+            value={this.form.PASSWORD}
             secureTextEntry
             onChangeText={(e) => this.onChangeText("PASSWORD", e)}
           ></TextInput>
-        </View>
+        </Animated.View>
         <TouchableOpacity
           style={[styles.button,
           !this.state.valid && styles.disabledButton]}
@@ -113,20 +154,8 @@ export default class LoginScreen extends React.Component {
         <Text style={styles.forgotPassword}>
           დაგავიწყდა პაროლი?
         </Text>
-      </KeyboardAvoidingView>
+      </AnimatedKeyboardAvoidingView>
 
-      {/* <View style={styles.tabBarInfoContainer}>
-        <Text style={styles.tabBarInfoText}>
-          This is a tab bar. You can edit it in:
-        </Text>
-
-        <View
-          style={[styles.codeHighlightContainer, styles.navigationFilename]}>
-          <MonoText style={styles.codeHighlightText}>
-            navigation/MainTabNavigator.js
-          </MonoText>
-        </View>
-      </View> */}
     </View>
   );
   static navigationOptions: { header: any; };
@@ -165,13 +194,12 @@ const styles = StyleSheet.create({
     fontSize: 25,
     fontWeight: "bold",
   },
+  center: { justifyContent: "center", alignItems: "center" },
   loginContainer: {
     flex: 1,
     backgroundColor: "#FFFFFF",
-    justifyContent: "center",
     width: layout.window.width - 80,
-    alignSelf: "center",
-    alignItems: "center",
+    alignSelf: "center"
   },
   logoContainer: {
     width: "100%",
@@ -184,11 +212,11 @@ const styles = StyleSheet.create({
   },
   inputsContainer: {
     width: "100%",
-    borderColor: "#f6f8fa",
     display: "flex",
     borderWidth: 2,
+    backgroundColor: "transparent",
     height: 100,
-    borderRadius: 10,
+    borderRadius: 10
   },
   input: {
     flex: 1,

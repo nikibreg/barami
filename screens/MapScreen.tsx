@@ -4,11 +4,10 @@ import MapView from "react-native-maps";
 
 export default function MapScreen(){
     return (
-        // <MapView 
-        //     key='5uxzw0c56bl368163'
-        //     style={styles.mapView}
-        //     ></MapView>
-            <View></View>
+        <MapView 
+            key='5uxzw0c56bl368163'
+            style={styles.mapView}
+            ></MapView>
     )
 }
 
