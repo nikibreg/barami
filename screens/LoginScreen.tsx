@@ -3,6 +3,7 @@ import { ImageBackground, KeyboardAvoidingView, StyleSheet, Text, TextInput, Tou
 import colors from "../constants/Colors";
 import layout from "../constants/Layout";
 import { isTrue } from "../constants/API"
+import { StackActions, NavigationActions } from 'react-navigation';
 
 interface IApiResponse {
   "DRIVER": string,
@@ -34,8 +35,14 @@ export default class LoginScreen extends React.Component {
 
     if (!isTrue(r.error as any)) {
       console.log(r)
-      this.saveUser(r, ()=>{
-        this.props.navigation.navigate(r.TOKEN ? 'App' : 'Auth');
+      this.saveUser(r, () => {
+        const resetAction = StackActions.reset({
+          index: 0,
+          actions: [
+            NavigationActions.navigate({ routeName: 'App' })
+          ]
+        })
+        this.props.navigation.dispatch(resetAction);
       })
     } else {
       this.handleError()
@@ -55,7 +62,7 @@ export default class LoginScreen extends React.Component {
   }
 
   saveUser(r: IApiResponse, callback) {
-    AsyncStorage.multiSet([['userToken', r.TOKEN], ['userInfo', JSON.stringify(r)]], async ()=>{
+    AsyncStorage.multiSet([['userToken', r.TOKEN], ['userInfo', JSON.stringify(r)]], async () => {
       callback();
     });
   }
