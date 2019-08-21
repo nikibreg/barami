@@ -1,10 +1,11 @@
 import React from 'react';
 import { Platform, View } from 'react-native';
-import { createDrawerNavigator, createStackNavigator } from 'react-navigation';
+import { createDrawerNavigator, createStackNavigator, DrawerActions } from 'react-navigation';
 import SideMenu from '../components/SideMenu';
 import AuthLoadingScreen from '../screens/AuthLoadingScreen';
 import LoginScreen from '../screens/LoginScreen';
 import MapScreen from '../screens/MapScreen';
+import { Ionicons } from '@expo/vector-icons';
 
 const config = Platform.select({
   web: { headerMode: 'screen' },
@@ -16,14 +17,14 @@ const MapStack = createStackNavigator(
     MapScreen,
   },
   {
-    // ...config,
-    navigationOptions: ({ navigation }) => ({
-      title: 'Schedules',  // Title to appear in status bar
-      header: (<View style={{ backgroundColor: "red", flex: 1 }}>aaa</View>),
-      headerStyle: {flex: 1, backgroundColor: "red"},
-      headerLeftContainerStyle: {flex:1, backgroundColor: "red"},
-      headerTintColor:"red",
-      headerLeft: (<View style={{ backgroundColor: "red", flex: 1 }}>aaa</View>),
+    defaultNavigationOptions: ({ navigation }) => ({
+      headerLeft: (<Ionicons onPress={()=>navigation.dispatch(DrawerActions.toggleDrawer())} name={"ios-menu"} size={30} />),
+      headerLeftContainerStyle: {
+        paddingHorizontal: 25
+      },
+      headerStyle: {
+        height: 50
+      }
     })
   }
 );
