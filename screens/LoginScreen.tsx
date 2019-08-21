@@ -1,13 +1,69 @@
-import React from 'react';
-import { ImageBackground, KeyboardAvoidingView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useState } from 'react';
+import { ImageBackground, KeyboardAvoidingView, StyleSheet, Text, TextInput, TouchableOpacity, View, AsyncStorage } from 'react-native';
 import colors from "../constants/Colors";
 import layout from "../constants/Layout";
+import { isTrue } from "../constants/API"
+
+interface IApiResponse {
+  "DRIVER": string,
+  "EMAIL": string,
+  "NAME": string,
+  "ROOM_ID": string,
+  "TOKEN": string,
+  "USER_ID": string,
+  "error": string,
+}
 
 export default class LoginScreen extends React.Component {
-  disabled;
-  login() {
+  state = { valid: false }
+  form = {
+    EMAIL: "",
+    PASSWORD: ""
+  }
+
+  async login() {
+    const formData = new FormData()
+    for (let key in this.form) {
+      formData.append(key, this.form[key])
+    }
+    const r: IApiResponse = await fetch("https://baramiwarehouse.com/login/login_api_app", {
+      body: formData,
+      method: "POST"
+    })
+      .then(r => r.json());
+
+    if (!isTrue(r.error as any)) {
+      console.log(r)
+      this.saveUser(r, ()=>{
+        this.props.navigation.navigate(r.TOKEN ? 'App' : 'Auth');
+      })
+    } else {
+      this.handleError()
+    }
+  }
+
+
+  onChangeText(prop: "EMAIL" | "PASSWORD", text) {
+    this.form[prop] = text;
+    if (!Object.values(this.form).includes("")) {
+      this.setState({ valid: true })
+    } else {
+      this.setState({ valid: false })
+      console.log(Object.values(this.form))
+    }
 
   }
+
+  saveUser(r: IApiResponse, callback) {
+    AsyncStorage.multiSet([['userToken', r.TOKEN], ['userInfo', JSON.stringify(r)]], async ()=>{
+      callback();
+    });
+  }
+
+  handleError() {
+    console.log("error")
+  }
+
   render = () => (
     <View style={styles.container}>
       <ImageBackground
@@ -28,14 +84,21 @@ export default class LoginScreen extends React.Component {
         <View style={styles.inputsContainer}>
           <TextInput style={styles.input}
             placeholder={"ელ. ფოსტა"}
+            textContentType="emailAddress"
+            onChangeText={(e) => this.onChangeText("EMAIL", e)}
           ></TextInput>
           <TextInput style={[styles.input, styles.noBorder]}
             placeholder={"პაროლი"}
+            textContentType="password"
+            secureTextEntry
+            onChangeText={(e) => this.onChangeText("PASSWORD", e)}
           ></TextInput>
         </View>
         <TouchableOpacity
-          style={styles.button}
-          onPress={this.login}>
+          style={[styles.button,
+          !this.state.valid && styles.disabledButton]}
+          onPress={() => this.login()}
+          disabled={!this.state.valid}>
           <Text style={[styles.buttonText, styles.enabledButtonText]}>
             შესვლა
           </Text>
@@ -139,6 +202,9 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
+  },
+  disabledButton: {
+    opacity: 0.5
   },
   buttonText: {
     fontSize: 18,

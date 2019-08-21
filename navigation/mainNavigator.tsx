@@ -1,81 +1,56 @@
 import React from 'react';
-import { Platform } from 'react-native';
-import { createStackNavigator } from 'react-navigation';
-import TabBarIcon from '../components/TabBarIcon';
-import LinksScreen from '../screens/LinksScreen';
+import { Platform, View } from 'react-native';
+import { createDrawerNavigator, createStackNavigator } from 'react-navigation';
+import SideMenu from '../components/SideMenu';
+import AuthLoadingScreen from '../screens/AuthLoadingScreen';
 import LoginScreen from '../screens/LoginScreen';
-import SettingsScreen from '../screens/SettingsScreen';
-
+import MapScreen from '../screens/MapScreen';
 
 const config = Platform.select({
   web: { headerMode: 'screen' },
   default: {},
 });
 
-const HomeStack = createStackNavigator(
+const MapStack = createStackNavigator(
   {
-    Home: LoginScreen,
+    MapScreen,
+  },
+  {
+    // ...config,
+    navigationOptions: ({ navigation }) => ({
+      title: 'Schedules',  // Title to appear in status bar
+      header: (<View style={{ backgroundColor: "red", flex: 1 }}>aaa</View>),
+      headerStyle: {flex: 1, backgroundColor: "red"},
+      headerLeftContainerStyle: {flex:1, backgroundColor: "red"},
+      headerTintColor:"red",
+      headerLeft: (<View style={{ backgroundColor: "red", flex: 1 }}>aaa</View>),
+    })
+  }
+);
+
+// MapStack.path = '';
+
+const HomeNavigator = createDrawerNavigator({
+  MapStack,
+}, {
+    contentComponent: SideMenu as any,
+  })
+
+const AuthStack = createStackNavigator(
+  {
+    Login: LoginScreen,
   },
   config
 );
-
-HomeStack.navigationOptions = {
-  tabBarLabel: 'Home',
-  tabBarIcon: ({ focused }) => (
-    <TabBarIcon
-      focused={focused}
-      name={
-        Platform.OS === 'ios'
-          ? `ios-information-circle${focused ? '' : '-outline'}`
-          : 'md-information-circle'
-      }
-    />
-  ),
-};
-
-HomeStack.path = '';
-
-const LinksStack = createStackNavigator(
-  {
-    Links: LinksScreen,
-  },
-  config
-);
-
-LinksStack.navigationOptions = {
-  tabBarLabel: 'Links',
-  tabBarIcon: ({ focused }) => (
-    <TabBarIcon focused={focused} name={Platform.OS === 'ios' ? 'ios-link' : 'md-link'} />
-  ),
-};
-
-LinksStack.path = '';
-
-const SettingsStack = createStackNavigator(
-  {
-    Settings: SettingsScreen,
-  },
-  config
-);
-
-SettingsStack.navigationOptions = {
-  tabBarLabel: 'Settings',
-  tabBarIcon: ({ focused }) => (
-    <TabBarIcon focused={focused} name={Platform.OS === 'ios' ? 'ios-options' : 'md-options'} />
-  ),
-};
-
-SettingsStack.path = '';
 
 const mainStack = createStackNavigator({
-  HomeStack,
-  LinksStack,
-  SettingsStack,
+  AuthLoading: AuthLoadingScreen,
+  App: HomeNavigator,
+  Auth: AuthStack
 }, {
-    headerMode: "none",
-    headerBackTitleVisible: false
+    headerMode: "none"
   });
 
-mainStack.path = '';
+// mainStack.path = ''; 
 
 export default mainStack;
