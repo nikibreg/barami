@@ -4,6 +4,7 @@ import colors from "../constants/Colors";
 import layout from "../constants/Layout";
 import { isTrue } from "../constants/API"
 import { StackActions, NavigationActions } from 'react-navigation';
+import { Ionicons } from '@expo/vector-icons';
 
 interface IApiResponse {
   "DRIVER": string,
@@ -23,6 +24,7 @@ export default class LoginScreen extends React.Component {
   }
   state = { valid: false };
   form;
+  secureTextEntry = true;
   constructor(props) {
     super(props);
     this.animatedValues.borderColor = new Animated.Value(0)
@@ -88,9 +90,15 @@ export default class LoginScreen extends React.Component {
   errorAnimation(animatedValue, useNativeDriver) {
     // Animation consists of a sequence of steps
     Animated.sequence([
-      Animated.timing(animatedValue, { toValue: 1.0, duration: 50, easing: Easing.linear, useNativeDriver }),
-      Animated.timing(animatedValue, { toValue: 0, duration: 50, easing: Easing.linear, useNativeDriver }),
+      Animated.timing(animatedValue, { toValue: 1.0, duration: 200, easing: Easing.quad, useNativeDriver }),
+      Animated.timing(animatedValue, { toValue: 0, duration: 200, easing: Easing.quad, useNativeDriver }),
     ]).start()
+  }
+
+  toggleSecureTextEntry() {
+    this.secureTextEntry = !this.secureTextEntry
+    // change, so it applies
+    this.onChangeText("PASSWORD", this.form.PASSWORD)
   }
 
   render = () => (
@@ -122,25 +130,36 @@ export default class LoginScreen extends React.Component {
         ]}>
 
         <Animated.View
-          style={[styles.inputsContainer  , {
+          style={[styles.inputsContainer, {
             borderColor: this.animatedValues.borderColor.interpolate({
               inputRange: [0, 1],
               outputRange: ["rgb(246, 248, 250)", "rgb(255, 0, 0)"]
             })
           }]}>
-          <TextInput style={styles.input}
-            placeholder={"ელ. ფოსტა"}
-            textContentType="emailAddress"
-            value={this.form.EMAIL}
-            onChangeText={(e) => this.onChangeText("EMAIL", e)}
-          ></TextInput>
-          <TextInput style={[styles.input, styles.noBorder]}
-            placeholder={"პაროლი"}
-            textContentType="password"
-            value={this.form.PASSWORD}
-            secureTextEntry
-            onChangeText={(e) => this.onChangeText("PASSWORD", e)}
-          ></TextInput>
+          <View style={[styles.inputContainer, styles.emailInput]}>
+            <Ionicons name="ios-person" color={"#C4C4C9"} size={25} />
+            <TextInput
+              placeholder={"ელ. ფოსტა"}
+              textContentType="emailAddress"
+              value={this.form.EMAIL}
+              style={styles.input}
+              onChangeText={(e) => this.onChangeText("EMAIL", e)}
+            ></TextInput>
+          </View>
+          <View style={[styles.inputContainer, styles.passwordInput]}>
+            <Ionicons name="ios-lock" color={"#C4C4C9"} size={25} />
+            <TextInput
+              placeholder={"პაროლი"}
+              secureTextEntry={this.secureTextEntry}
+              textContentType="password"
+              value={this.form.PASSWORD}
+              style={styles.input}
+              onChangeText={(e) => this.onChangeText("PASSWORD", e)}
+            ></TextInput>
+            <View style={{marginLeft:"auto"}}>
+              <Ionicons name="ios-eye" onPress={()=>this.toggleSecureTextEntry()} color={"#C4C4C9"} size={25} />
+            </View>
+          </View>
         </Animated.View>
         <TouchableOpacity
           style={[styles.button,
@@ -187,7 +206,7 @@ const styles = StyleSheet.create({
     borderRadius: layout.window.height / 2,
     backgroundColor: "#FFFFFF",
     transform: [{ translateY: layout.window.height / 3 }, { scale: 2 }],
-    top: '75%',
+    top: '80%',
     zIndex: 1
   },
   header: {
@@ -204,7 +223,7 @@ const styles = StyleSheet.create({
   logoContainer: {
     width: "100%",
     height: 100,
-    marginVertical: 20,
+    marginBottom: 50,
 
   },
   logo: {
@@ -218,16 +237,34 @@ const styles = StyleSheet.create({
     height: 100,
     borderRadius: 10
   },
-  input: {
+  inputContainer: {
     flex: 1,
     backgroundColor: "#FFFFFF",
     borderBottomColor: "#f6f8fa",
     borderBottomWidth: 2,
-    paddingHorizontal: 20,
-    fontSize: 18
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    borderTopLeftRadius: 10,
+    flexDirection: "row",
+    alignItems: "center"
   },
-  noBorder: {
-    borderBottomWidth: 0
+  input: {
+    fontSize: 18,
+    marginLeft: 10
+  },
+  emailInput: {
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+    borderBottomEndRadius: 0,
+    borderBottomStartRadius: 0
+  },
+  passwordInput: {
+    borderBottomWidth: 0,
+    borderTopLeftRadius: 0,
+    borderTopRightRadius: 0,
+    borderTopEndRadius: 0,
+    borderTopStartRadius: 0
+
   },
   button: {
     marginVertical: 20,
