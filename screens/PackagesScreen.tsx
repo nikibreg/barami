@@ -46,6 +46,7 @@ export default class PackagesScreen extends React.Component {
                 let ds = new ListView.DataSource({
                     rowHasChanged: (r1, r2) => r1 !== r2,
                 });
+                responseJson.sort((a, b) => new Date(b.last_edit) - new Date(a.last_edit))
                 this.setState({
                     isLoading: false,
                     dataSource: ds.cloneWithRows(responseJson),
