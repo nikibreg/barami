@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import { StackActions, NavigationActions } from 'react-navigation';
+import { token } from '../constants/API';
 
 export default class AuthLoadingScreen extends React.Component {
   constructor(props) {
@@ -16,11 +17,7 @@ export default class AuthLoadingScreen extends React.Component {
 
   // Fetch the token from storage then navigate to our appropriate place
   _bootstrapAsync = async () => {
-    let userToken;
-    const userInfo = await AsyncStorage.getItem("userInfo");
-    if (userInfo){
-      userToken = JSON.parse(userInfo).TOKEN;
-    }
+    let userToken = await token()
 
     // This will switch to the App screen or Auth screen and this loading
     // screen will be unmounted and thrown away.

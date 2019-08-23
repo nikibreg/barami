@@ -4,6 +4,7 @@ import { TouchableOpacity } from "react-native-gesture-handler";
 import { NavigationActions } from 'react-navigation';
 import Colors from "../constants/Colors";
 import { Ionicons } from "@expo/vector-icons";
+import { token } from "../constants/API";
 
 interface balances {
     "ADDR2": string;
@@ -20,7 +21,7 @@ interface balances {
 const getBalances = async () => {
     const endpoint = "https://baramiwarehouse.com/UserApiController/balances";
     const body = new FormData();
-    const TOKEN = JSON.parse(await AsyncStorage.getItem("userInfo")).TOKEN;
+    const TOKEN = await token()
     body.append("TOKEN", TOKEN);
     let r: balances = await fetch(endpoint, {
         body,
@@ -77,10 +78,22 @@ export default function SideMenu(props) {
         })
     }
     const menuItems = [
-        {label: "გზავნილები", action: ()=>{ props.navigation.navigate("PackagesStack") }, icon: "ios-airplane"},
-        {label: "რუკა", action: ()=>{ props.navigation.navigate("MapStack") }, icon: "ios-map"},
-        {label: "გასვლა", action: ()=>{ logout() }, icon: "ios-exit"}
-    ]    
+        {
+            label: "გზავნილები",
+            action: () => { props.navigation.navigate("PackagesStack") },
+            icon: "ios-airplane"
+        },
+        {
+            label: "რუკა",
+            action: () => { props.navigation.navigate("MapStack") },
+            icon: "ios-map"
+        },
+        {
+            label: "გასვლა",
+            action: () => { logout() },
+            icon: "ios-exit"
+        }
+    ]
     return (
         <View>
             <View
@@ -98,7 +111,7 @@ export default function SideMenu(props) {
             }
             <View style={styles.buttons}>
                 {
-                    menuItems.map((menuItem, i)=>{
+                    menuItems.map((menuItem, i) => {
                         return (
                             <TouchableOpacity
                                 key={i}
@@ -112,7 +125,7 @@ export default function SideMenu(props) {
                         )
                     })
                 }
-                
+
             </View>
         </View>
     )
@@ -135,7 +148,7 @@ const styles = StyleSheet.create({
     },
     button: {
         display: "flex",
-        alignItems: "center", 
+        alignItems: "center",
         justifyContent: "center",
         margin: 20,
         flexDirection: "row",
