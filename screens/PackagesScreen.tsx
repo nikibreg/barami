@@ -1,9 +1,8 @@
-import React from 'react';
-import { ActivityIndicator, AsyncStorage, ListView, Platform, StyleSheet, Text, View } from 'react-native';
-import { TouchableOpacity } from 'react-native-gesture-handler';
-import Colors from '../constants/Colors';
-import { token } from '../constants/API';
 import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import { ActivityIndicator, ListView, StyleSheet, Text, View } from 'react-native';
+import { token } from '../constants/API';
+import Colors from '../constants/Colors';
 
 interface Package {
     "ID": string;
@@ -45,7 +44,6 @@ export default class PackagesScreen extends React.Component {
         return r
     }
     componentDidMount() {
-        console.log()
         return this.getPackages()
             .then(responseJson => {
                 let ds = new ListView.DataSource({
@@ -172,7 +170,7 @@ const styles = StyleSheet.create({
     statusView: {
         marginRight: 15
     },
-    statusIconContainer: {
+    statusIconContainer: { 
         height: 50,
         width: 50,
         backgroundColor: Colors.tintColor,

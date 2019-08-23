@@ -7,6 +7,7 @@ export default function MapScreen(){
         <MapView 
             key='5uxzw0c56bl368163'
             style={styles.mapView}
+            showsUserLocation
             ></MapView>
     )
 }

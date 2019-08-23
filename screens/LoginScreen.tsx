@@ -250,7 +250,8 @@ const styles = StyleSheet.create({
   },
   input: {
     fontSize: 18,
-    marginLeft: 10
+    marginLeft: 10,
+    fontFamily: 'geocaps'
   },
   emailInput: {
     borderBottomLeftRadius: 0,
@@ -280,6 +281,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: 18,
+    fontFamily: 'geocaps'
   },
   enabledButtonText: {
     color: "#FFFFFF"
@@ -289,7 +291,7 @@ const styles = StyleSheet.create({
   },
   forgotPassword: {
     color: "#C4C4C9",
-    fontWeight: "bold",
+    fontFamily: 'geocaps'
   }
 
 
