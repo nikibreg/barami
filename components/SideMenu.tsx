@@ -4,27 +4,56 @@ import { DrawerItems, NavigationActions } from 'react-navigation';
 import { TouchableOpacity } from "react-native-gesture-handler";
 import Colors from "../constants/Colors";
 
+interface balances {
+    "ADDR2": string;
+    "BCOIN": string;
+    "FULL_NAME": string;
+    "GEL": string;
+    "LAST_NAME": string;
+    "NAME": string;
+    "OCEAN": string;
+    "PIN": string;
+    "USD": string;
+}
+
 const getBalances = async () => {
     const endpoint = "https://baramiwarehouse.com/UserApiController/balances";
-
-    const TOKEN = await AsyncStorage.getItem("userToken");
-    const body = {
-        TOKEN
-    }
-    let r = await (fetch(endpoint, {
-        body: JSON.stringify(body),
+    const body = new FormData();
+    const TOKEN = JSON.parse(await AsyncStorage.getItem("userInfo")).TOKEN;
+    body.append("TOKEN", TOKEN);
+    let r: balances = await fetch(endpoint, {
+        body,
         method: "post"
-    }))
-    r = JSON.parse(await r.text())
-    console.log('r:', r)
+    })
+        .then(r => r.json())
+
+    for (let key in balanceRows) {
+        balanceRows[key].amount = r[key];
+    }
+}
+let balanceRows = {
+    "GEL": { icon: "₾", amount: 0 },
+    "BCOIN": { icon: "BTC", amount: 0 },
+    "OCEAN": { icon: "OC", amount: 0 },
+    "USD": { icon: "$", amount: 0 }
 }
 getBalances()
-const balances = [
-    {currency: "₾", amount: 5},
-    {currency: "BTC", amount: 40.96},
-    {currency: "$", amount: 0.05},
-    {currency: "OC", amount: 90}
-]
+const renderBalances = () => {
+    return Object.keys(balanceRows).map((key, i) => {
+        const row = balanceRows[key]
+        return (
+            <View key={i} style={styles.currencyContainer}>
+                <Text style={styles.currencyIcon}>
+                    {row.icon}
+                </Text>
+                <Text style={styles.currencyAmount}>
+                    {row.amount}
+                </Text>
+            </View>
+        )
+    })
+}
+
 export default function SideMenu(props) {
     const [userInfo, setUserinfo] = useState()
     AsyncStorage.getItem("userInfo")
@@ -41,7 +70,7 @@ export default function SideMenu(props) {
         props.navigation.dispatch(navigationAction)
     }
     const logout = () => {
-        AsyncStorage.removeItem("userToken", () => {
+        AsyncStorage.removeItem("userInfo", () => {
             navigate("Auth")
         })
     }
@@ -58,17 +87,7 @@ export default function SideMenu(props) {
                 </Text>
             </View>
             {
-                balances.map((balance, i)=>(
-                    <View key={i} style={styles.currencyContainer}>
-                        <Text style={styles.currencyIcon}>
-                            {balance.currency}
-                            </Text>
-                        <Text style={styles.currencyAmount}>
-                            {balance.amount}
-                            </Text>
-                    </View>
-
-                ))
+                renderBalances()
             }
             <View style={styles.buttons}>
                 <TouchableOpacity

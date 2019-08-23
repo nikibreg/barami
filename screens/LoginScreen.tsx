@@ -75,7 +75,7 @@ export default class LoginScreen extends React.Component {
   }
 
   saveUser(r: IApiResponse, callback) {
-    AsyncStorage.multiSet([['userToken', r.TOKEN], ['userInfo', JSON.stringify(r)]], async () => {
+    AsyncStorage.setItem('userInfo', JSON.stringify(r), async () => {
       callback();
     });
   }
@@ -156,8 +156,8 @@ export default class LoginScreen extends React.Component {
               style={styles.input}
               onChangeText={(e) => this.onChangeText("PASSWORD", e)}
             ></TextInput>
-            <View style={{marginLeft:"auto"}}>
-              <Ionicons name="ios-eye" onPress={()=>this.toggleSecureTextEntry()} color={"#C4C4C9"} size={25} />
+            <View style={{ marginLeft: "auto" }}>
+              <Ionicons name="ios-eye" onPress={() => this.toggleSecureTextEntry()} color={"#C4C4C9"} size={25} />
             </View>
           </View>
         </Animated.View>
