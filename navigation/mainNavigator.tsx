@@ -6,32 +6,44 @@ import AuthLoadingScreen from '../screens/AuthLoadingScreen';
 import LoginScreen from '../screens/LoginScreen';
 import MapScreen from '../screens/MapScreen';
 import { Ionicons } from '@expo/vector-icons';
-
+import PackagesScreen from '../screens/PackagesScreen'
 const config = Platform.select({
   web: { headerMode: 'screen' },
   default: {},
 });
+
+const drawerNavigationOptions = ({ navigation }) => ({
+  headerLeft: (<Ionicons onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())} name={"ios-menu"} size={30} />),
+  headerLeftContainerStyle: {
+    paddingHorizontal: 25
+  },
+  headerStyle: {
+    height: 50
+  }
+})
+
 
 const MapStack = createStackNavigator(
   {
     MapScreen,
   },
   {
-    defaultNavigationOptions: ({ navigation }) => ({
-      headerLeft: (<Ionicons onPress={()=>navigation.dispatch(DrawerActions.toggleDrawer())} name={"ios-menu"} size={30} />),
-      headerLeftContainerStyle: {
-        paddingHorizontal: 25
-      },
-      headerStyle: {
-        height: 50
-      }
-    })
+    defaultNavigationOptions: drawerNavigationOptions
   }
 );
 
+const PackagesStack = createStackNavigator(
+  {
+    PackagesScreen
+  },
+  {
+    defaultNavigationOptions: drawerNavigationOptions
+  }
+)
 // MapStack.path = '';
 
 const HomeNavigator = createDrawerNavigator({
+  PackagesStack,
   MapStack,
 }, {
     contentComponent: SideMenu as any,

@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { AsyncStorage, StyleSheet, Text, View } from "react-native";
-import { DrawerItems, NavigationActions } from 'react-navigation';
 import { TouchableOpacity } from "react-native-gesture-handler";
+import { NavigationActions } from 'react-navigation';
 import Colors from "../constants/Colors";
+import { Ionicons } from "@expo/vector-icons";
 
 interface balances {
     "ADDR2": string;
@@ -54,6 +55,7 @@ const renderBalances = () => {
     })
 }
 
+
 export default function SideMenu(props) {
     const [userInfo, setUserinfo] = useState()
     AsyncStorage.getItem("userInfo")
@@ -74,6 +76,11 @@ export default function SideMenu(props) {
             navigate("Auth")
         })
     }
+    const menuItems = [
+        {label: "გზავნილები", action: ()=>{ props.navigation.navigate("PackagesStack") }, icon: "ios-airplane"},
+        {label: "რუკა", action: ()=>{ props.navigation.navigate("MapStack") }, icon: "ios-map"},
+        {label: "გასვლა", action: ()=>{ logout() }, icon: "ios-exit"}
+    ]    
     return (
         <View>
             <View
@@ -90,13 +97,22 @@ export default function SideMenu(props) {
                 renderBalances()
             }
             <View style={styles.buttons}>
-                <TouchableOpacity
-                    style={styles.button}
-                    onPress={() => logout()}>
-                    <Text style={styles.buttonText}>
-                        გასვლა
-                        </Text>
-                </TouchableOpacity>
+                {
+                    menuItems.map((menuItem, i)=>{
+                        return (
+                            <TouchableOpacity
+                                key={i}
+                                style={styles.button}
+                                onPress={() => menuItem.action()}>
+                                <Text style={styles.buttonText}>
+                                    {menuItem.label}
+                                </Text>
+                                <Ionicons name={menuItem.icon} style={styles.buttonIcon} />
+                            </TouchableOpacity>
+                        )
+                    })
+                }
+                
             </View>
         </View>
     )
@@ -118,12 +134,19 @@ const styles = StyleSheet.create({
         fontSize: 10
     },
     button: {
-        width: "100%",
-        padding: 10,
-        alignSelf: "flex-end"
+        display: "flex",
+        alignItems: "center", 
+        justifyContent: "center",
+        margin: 20,
+        flexDirection: "row",
+        elevation: 1
     },
     buttonText: {
         textAlign: "center",
+    },
+    buttonIcon: {
+        fontSize: 20,
+        marginLeft: "auto"
     },
     buttons: {
         width: "100%"

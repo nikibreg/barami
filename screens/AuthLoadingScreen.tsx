@@ -16,7 +16,11 @@ export default class AuthLoadingScreen extends React.Component {
 
   // Fetch the token from storage then navigate to our appropriate place
   _bootstrapAsync = async () => {
-    const userToken = JSON.parse(await AsyncStorage.getItem("userInfo")).TOKEN;
+    let userToken;
+    const userInfo = await AsyncStorage.getItem("userInfo");
+    if (userInfo){
+      userToken = JSON.parse(userInfo).TOKEN;
+    }
 
     // This will switch to the App screen or Auth screen and this loading
     // screen will be unmounted and thrown away.
