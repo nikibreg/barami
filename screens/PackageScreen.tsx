@@ -91,7 +91,10 @@ const styles = StyleSheet.create({
     imageBackground: {
         flex: 1,
         display: "flex",
-        borderRadius: 15,
+        borderTopLeftRadius: 15,
+        borderTopRightRadius: 15,
+        borderTopEndRadius: 15,
+        borderTopStartRadius: 15,
         backgroundColor: "black",
         justifyContent: "flex-end",
         padding: 10

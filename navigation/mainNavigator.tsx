@@ -1,12 +1,11 @@
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Platform, View } from 'react-native';
+import { Platform } from 'react-native';
 import { createDrawerNavigator, createStackNavigator, DrawerActions } from 'react-navigation';
 import SideMenu from '../components/SideMenu';
 import AuthLoadingScreen from '../screens/AuthLoadingScreen';
 import LoginScreen from '../screens/LoginScreen';
-import Map from '../components/Map';
-import { Ionicons } from '@expo/vector-icons';
-import PackageListScreen from '../screens/PackageListScreen'
+import PackageListScreen from '../screens/PackageListScreen';
 import PackageScreen from '../screens/PackageScreen';
 const config = Platform.select({
   web: { headerMode: 'screen' },
@@ -19,34 +18,35 @@ const drawerNavigationOptions = ({ navigation }) => ({
     paddingHorizontal: 25
   },
   headerStyle: {
-    height: 50
-  }
+    height: 50,
+    fontFamily: "geocaps"
+  },
+  headerTitleStyle: {
+    fontFamily: "geocaps",
+    fontWeight: "normal"
+  }, 
 })
 
+PackageListScreen.navigationOptions = {
+  title: 'აქტიური გზავნილები',
+};
 
-const MapStack = createStackNavigator(
-  {
-    MapScreen: Map,
-  },
-  {
-    defaultNavigationOptions: drawerNavigationOptions
-  }
-);
+PackageScreen.navigationOptions = {
+  title: 'გზავნილი',
+};
 
-const PackagesStack = createStackNavigator(
+const HomeStack = createStackNavigator(
   {
     PackageListScreen: PackageListScreen,
     PackageScreen: PackageScreen,
   },
   {
-    defaultNavigationOptions: drawerNavigationOptions
+    defaultNavigationOptions: drawerNavigationOptions,
   }
 )
-// MapStack.path = '';
 
 const HomeNavigator = createDrawerNavigator({
-  PackagesStack,
-  MapStack,
+  HomeStack
 }, {
     contentComponent: SideMenu as any,
   })
@@ -65,7 +65,5 @@ const mainStack = createStackNavigator({
 }, {
     headerMode: "none"
   });
-
-// mainStack.path = ''; 
 
 export default mainStack;
