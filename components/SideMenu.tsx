@@ -74,7 +74,7 @@ export default function SideMenu(props) {
         },
         {
             label: 'რუკა',
-            action: () => { props.navigation.navigate('MapStack') },
+            action: () => { props.navigation.navigate('AllLocationsScreen') },
             icon: 'ios-map'
         },
         {

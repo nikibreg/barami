@@ -7,6 +7,7 @@ import AuthLoadingScreen from '../screens/AuthLoadingScreen';
 import LoginScreen from '../screens/LoginScreen';
 import PackageListScreen from '../screens/PackageListScreen';
 import PackageScreen from '../screens/PackageScreen';
+import AllLocationsScreen from '../screens/AllLocationsScreen';
 const config = Platform.select({
   web: { headerMode: 'screen' },
   default: {},
@@ -37,8 +38,9 @@ PackageScreen.navigationOptions = {
 
 const HomeStack = createStackNavigator(
   {
-    PackageListScreen: PackageListScreen,
-    PackageScreen: PackageScreen,
+    PackageListScreen,
+    PackageScreen,
+    AllLocationsScreen
   },
   {
     defaultNavigationOptions: drawerNavigationOptions,

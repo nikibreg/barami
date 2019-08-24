@@ -102,8 +102,6 @@ const styles = StyleSheet.create({
     image: {
         borderTopLeftRadius: 15,
         borderTopRightRadius: 15,
-        borderTopEndRadius: 15,
-        borderTopStartRadius: 15,
         opacity: 0.8
     },
     locationText: {
