@@ -56,6 +56,8 @@ function handleFinishLoading(setLoadingComplete) {
   setLoadingComplete(true);
 }
 
+console.disableYellowBox = true;
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
