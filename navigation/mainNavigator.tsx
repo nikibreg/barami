@@ -4,9 +4,10 @@ import { createDrawerNavigator, createStackNavigator, DrawerActions } from 'reac
 import SideMenu from '../components/SideMenu';
 import AuthLoadingScreen from '../screens/AuthLoadingScreen';
 import LoginScreen from '../screens/LoginScreen';
-import MapScreen from '../screens/MapScreen';
+import Map from '../components/Map';
 import { Ionicons } from '@expo/vector-icons';
-import PackagesScreen from '../screens/PackagesScreen'
+import PackageListScreen from '../screens/PackageListScreen'
+import PackageScreen from '../screens/PackageScreen';
 const config = Platform.select({
   web: { headerMode: 'screen' },
   default: {},
@@ -25,7 +26,7 @@ const drawerNavigationOptions = ({ navigation }) => ({
 
 const MapStack = createStackNavigator(
   {
-    MapScreen,
+    MapScreen: Map,
   },
   {
     defaultNavigationOptions: drawerNavigationOptions
@@ -34,7 +35,8 @@ const MapStack = createStackNavigator(
 
 const PackagesStack = createStackNavigator(
   {
-    PackagesScreen
+    PackageListScreen: PackageListScreen,
+    PackageScreen: PackageScreen,
   },
   {
     defaultNavigationOptions: drawerNavigationOptions

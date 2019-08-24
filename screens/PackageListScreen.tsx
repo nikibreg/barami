@@ -1,30 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { ActivityIndicator, ListView, StyleSheet, Text, View } from 'react-native';
-import { token } from '../constants/API';
+import { ActivityIndicator, ListView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { token, hasNegativeBalance } from '../constants/API';
 import Colors from '../constants/Colors';
-
-interface Package {
-    "ID": string;
-    "last_edit": string;
-    "year": string;
-    "make": string;
-    "model": string;
-    "cargo_type": string;
-    "trackingnumber": string;
-    "ProdDesc": string;
-    "ProdFrom": string;
-    "ProdCat": string;
-    "DecTime": string;
-    "problem": string;
-    "tracking_balance": string;
-    "LOCATION": string;
-    "DISCOUNT": string;
-    "STATUS": string;
-    "CHARGES": string;
-}
-
-export default class PackagesScreen extends React.Component {
+import Package from '../types/Balances';
+export default class PackageListScreen extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
@@ -60,6 +40,13 @@ export default class PackagesScreen extends React.Component {
             });
     }
 
+    goToDetails(pkg: Package) {
+        console.log(pkg)
+        this.props.navigation.navigate("PackageScreen", {
+            pkg
+        })
+    }
+
     render() {
         if (this.state.isLoading) {
             return (
@@ -73,7 +60,9 @@ export default class PackagesScreen extends React.Component {
                     <ListView
                         dataSource={this.state.dataSource}
                         renderRow={(pkg: Package) => (
-                            <View
+                            <TouchableOpacity
+                                activeOpacity={0.6}
+                                onPress={()=>this.goToDetails(pkg)}
                                 style={styles.listItem}>
                                 <View style={styles.statusView}>
                                     <View style={[styles.statusIconContainer, styles.center]}>
@@ -88,11 +77,9 @@ export default class PackagesScreen extends React.Component {
                                     <View style={{ display: "flex", flexDirection: "row" }}>
                                         <Text style={styles.locationText}>{pkg.LOCATION}</Text>
                                     </View>
-                                    <Text style={+pkg.tracking_balance >= 0
-                                        ?
-                                        styles.positiveBalanceText
-                                        :
-                                        styles.negativeBalanceText
+                                    <Text style={hasNegativeBalance(pkg)
+                                        ? styles.negativeBalanceText
+                                        : styles.positiveBalanceText
                                     }>
                                         {pkg.tracking_balance}
                                     </Text>
@@ -100,7 +87,7 @@ export default class PackagesScreen extends React.Component {
                                 <View style={[styles.center, { width: 50 }]}>
                                     <Ionicons size={30} color="#C6CCD1" name="ios-arrow-forward" />
                                 </View>
-                            </View>
+                            </TouchableOpacity>
                         )}
                     />
                 </View>

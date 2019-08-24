@@ -5,18 +5,7 @@ import { NavigationActions } from 'react-navigation';
 import Colors from '../constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import { token } from '../constants/API';
-
-interface balances {
-    'ADDR2': string;
-    'BCOIN': string;
-    'FULL_NAME': string;
-    'GEL': string;
-    'LAST_NAME': string;
-    'NAME': string;
-    'OCEAN': string;
-    'PIN': string;
-    'USD': string;
-}
+import balances from '../types/Balances';
 
 const getBalances = async () => {
     const endpoint = 'https://baramiwarehouse.com/UserApiController/balances';
@@ -80,7 +69,7 @@ export default function SideMenu(props) {
     const menuItems = [
         {
             label: 'გზავნილები',
-            action: () => { props.navigation.navigate('PackagesStack') },
+            action: () => { props.navigation.navigate('PackageListScreen') },
             icon: 'ios-airplane'
         },
         {

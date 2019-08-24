@@ -1,20 +1,11 @@
-import React, { useState } from 'react';
-import { ImageBackground, KeyboardAvoidingView, StyleSheet, Text, TextInput, TouchableOpacity, View, AsyncStorage, Animated, Easing } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import { Animated, AsyncStorage, Easing, ImageBackground, KeyboardAvoidingView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { NavigationActions, StackActions } from 'react-navigation';
+import { isTrue } from "../constants/API";
 import colors from "../constants/Colors";
 import layout from "../constants/Layout";
-import { isTrue } from "../constants/API"
-import { StackActions, NavigationActions } from 'react-navigation';
-import { Ionicons } from '@expo/vector-icons';
-
-interface IApiResponse {
-  "DRIVER": string,
-  "EMAIL": string,
-  "NAME": string,
-  "ROOM_ID": string,
-  "TOKEN": string,
-  "USER_ID": string,
-  "error": string,
-}
+import IApiResponse from '../types/AuthResponse';
 const AnimatedKeyboardAvoidingView = Animated.createAnimatedComponent(KeyboardAvoidingView);
 
 export default class LoginScreen extends React.Component {
