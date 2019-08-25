@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { ActivityIndicator, ListView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ListView, StyleSheet, Text, TouchableOpacity, View, RefreshControl } from 'react-native';
 import { token, hasNegativeBalance } from '../constants/API';
 import Colors from '../constants/Colors';
 import Package from '../types/Balances';
@@ -9,9 +9,11 @@ export default class PackageListScreen extends React.Component {
         super(props);
         this.state = {
             isLoading: true,
+            refreshig: false
         };
     }
     getPackages = async () => {
+        this.setState({ refreshing: true })
         const endpoint = "https://baramiwarehouse.com/UserApiController/packages";
         const body = new FormData();
         const TOKEN = await token();
@@ -20,7 +22,10 @@ export default class PackageListScreen extends React.Component {
             body,
             method: "post"
         })
-            .then(r => r.json())
+            .then(r => {
+                this.setState({ refreshing: false })
+                return r.json()
+            })
         return r
     }
     componentDidMount() {
@@ -29,7 +34,9 @@ export default class PackageListScreen extends React.Component {
                 let ds = new ListView.DataSource({
                     rowHasChanged: (r1, r2) => r1 !== r2,
                 });
-                responseJson.sort((a, b) => new Date(b.last_edit) - new Date(a.last_edit))
+                if (Array.isArray(responseJson)) {
+                    responseJson.sort((a, b) => new Date(b.last_edit) - new Date(a.last_edit))
+                }
                 this.setState({
                     isLoading: false,
                     dataSource: ds.cloneWithRows(responseJson),
@@ -58,11 +65,18 @@ export default class PackageListScreen extends React.Component {
             return (
                 <View style={styles.MainContainer}>
                     <ListView
+                        refreshControl={
+                            <RefreshControl
+                                //refresh control used for the Pull to Refresh
+                                refreshing={this.state.refreshing}
+                                onRefresh={this.getPackages.bind(this)}
+                            />
+                        }
                         dataSource={this.state.dataSource}
                         renderRow={(pkg: Package) => (
                             <TouchableOpacity
                                 activeOpacity={0.6}
-                                onPress={()=>this.goToDetails(pkg)}
+                                onPress={() => this.goToDetails(pkg)}
                                 style={styles.listItem}>
                                 <View style={styles.statusView}>
                                     <View style={[styles.statusIconContainer, styles.center]}>
@@ -157,7 +171,7 @@ const styles = StyleSheet.create({
     statusView: {
         marginRight: 15
     },
-    statusIconContainer: { 
+    statusIconContainer: {
         height: 50,
         width: 50,
         backgroundColor: Colors.tintColor,

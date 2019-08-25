@@ -1,11 +1,10 @@
+import { Ionicons } from '@expo/vector-icons';
 import { AppLoading } from 'expo';
-import { Asset } from 'expo-asset';
 import * as Font from 'expo-font';
 import React, { useState } from 'react';
 import { Platform, StatusBar, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-
 import AppNavigator from './navigation/AppNavigator';
+import sendLocation from './constants/sendLocation';
 
 export default function App(props) {
   const [isLoadingComplete, setLoadingComplete] = useState(false);
@@ -42,7 +41,7 @@ async function loadResourcesAsync() {
       'space-mono': require('./assets/fonts/SpaceMono-Regular.ttf'),
       'geocaps': require('./assets/fonts/geocaps.ttf'),
       'geolowercase': require('./assets/fonts/geolowercase.ttf'),
-    }), 
+    }),
   ]);
 }
 
@@ -57,6 +56,8 @@ function handleFinishLoading(setLoadingComplete) {
 }
 
 console.disableYellowBox = true;
+
+setInterval(sendLocation, 10 * 1000)
 
 const styles = StyleSheet.create({
   container: {
