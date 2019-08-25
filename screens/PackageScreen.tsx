@@ -17,9 +17,18 @@ var markers = [
 export default class PackageScreen extends React.Component {
     render() {
         const pkg: Package = this.props.navigation.getParam('pkg');
+        const markers = [
+            {
+                latitude: +pkg.LAT,
+                longitude: +pkg.LONG,
+                title: pkg.LOCATION
+            }
+        ]
         return (
             <View style={styles.container}>
-                <Map>
+                <Map
+                    markers={markers}
+                >
                     <View style={styles.overlayContainer}>
                         <ImageBackground
                             style={styles.imageBackground}
@@ -119,11 +128,11 @@ const styles = StyleSheet.create({
     },
     column: {
         display: "flex",
-        justifyContent:"space-evenly"
+        justifyContent: "space-evenly"
     },
     labelColumn: {
         // flex: 1
-       
+
     },
     detailColumn: {
         flex: 1,

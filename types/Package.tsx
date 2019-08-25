@@ -16,4 +16,6 @@ export default interface Package {
     "DISCOUNT": string;
     "STATUS": string;
     "CHARGES": string;
+    "LAT": string;
+    "LONG": string;
 }

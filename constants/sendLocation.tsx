@@ -2,7 +2,6 @@ import { token } from "./API";
 
 export default async function sendLocation() {
     const TOKEN = await token();
-    console.log(TOKEN)
     window.navigator.geolocation.getCurrentPosition((position) => {
         if (position) {
             const { latitude, longitude } = position.coords
@@ -11,7 +10,6 @@ export default async function sendLocation() {
             body.append('TOKEN', TOKEN);
             body.append('lat', latitude.toString());
             body.append('long', longitude.toString());
-            console.log(body)
             fetch(endpoint, {
                 body,
                 method: 'post'
