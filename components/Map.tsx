@@ -3,12 +3,8 @@ import { StyleSheet, View } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 
 export default function Map(props) {
-    let myLocation = {};
     const { markers } = props
     const hasNoMarker = !(markers[0].latitude && markers[0].longitude)
-    window.navigator.geolocation.watchPosition((position)=>{
-        myLocation = position
-    })
     return (
         <View style={styles.container}>
             <MapView    
@@ -25,7 +21,7 @@ export default function Map(props) {
                 }}
             >
                 {
-                    markers.map((marker, i) => (
+                    markers.map((marker, i) => ( 
                         <Marker
                             image={require('../assets/images/marker.png')}
                             key={i} 

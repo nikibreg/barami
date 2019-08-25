@@ -1,9 +1,10 @@
 import React from "react";
-import { StyleSheet, View, Text, ImageBackground, Image } from "react-native";
+import { StyleSheet, View, Text, ImageBackground, Image, TouchableOpacity } from "react-native";
 import Map from "../components/Map";
 import Layout from "../constants/Layout";
 import Package from "../types/Package";
 import { hasNegativeBalance } from "../constants/API";
+import Colors from "../constants/Colors";
 var markers = [
     {
         latlng: {
@@ -74,6 +75,16 @@ export default class PackageScreen extends React.Component {
                                 </View>
                             </View>
                         </View>
+                        <TouchableOpacity
+                            style={[styles.button]}
+                        // onPress={() => this.login()}
+                        // disabled={!this.state.valid}
+                        >
+                            <Text style={[styles.buttonText]}>
+                                მომიტანე
+                            </Text>
+                        </TouchableOpacity>
+
                     </View>
                 </Map>
             </View>
@@ -111,6 +122,9 @@ const styles = StyleSheet.create({
     image: {
         borderTopLeftRadius: 15,
         borderTopRightRadius: 15,
+        borderTopEndRadius: 15,
+        borderTopStartRadius: 15,
+        borderRadius: 15,
         opacity: 0.8
     },
     locationText: {
@@ -128,7 +142,7 @@ const styles = StyleSheet.create({
     },
     column: {
         display: "flex",
-        justifyContent: "space-evenly"
+        justifyContent: "space-between"
     },
     labelColumn: {
         // flex: 1
@@ -154,5 +168,20 @@ const styles = StyleSheet.create({
     },
     negativeBalance: {
         color: 'red'
-    }
+    },
+    button: {
+        marginHorizontal: 10,
+        marginVertical:10,
+        // width: ,
+        backgroundColor: Colors.tintColor,
+        height: 50,
+        borderRadius: 10,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    buttonText: {
+        color: "white",
+        fontSize: 18,
+        fontFamily: 'geocaps'
+    },
 })

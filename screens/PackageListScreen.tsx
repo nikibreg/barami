@@ -3,7 +3,7 @@ import React from 'react';
 import { ActivityIndicator, ListView, StyleSheet, Text, TouchableOpacity, View, RefreshControl } from 'react-native';
 import { token, hasNegativeBalance } from '../constants/API';
 import Colors from '../constants/Colors';
-import Package from '../types/Balances';
+import Package from '../types/Package';
 export default class PackageListScreen extends React.Component {
     constructor(props) {
         super(props);
