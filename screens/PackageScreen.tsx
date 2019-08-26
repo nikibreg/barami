@@ -17,6 +17,7 @@ var markers = [
 ];
 export default class PackageScreen extends React.Component {
     state = {
+        showMap: true,
         isChoosing: false
     }
     constructor(props) {
@@ -29,6 +30,9 @@ export default class PackageScreen extends React.Component {
             this.setState({ isChoosing: false })
             return true
         }
+        this.setState({
+            showMap: false
+        })
         return false
     }
 
@@ -86,81 +90,90 @@ export default class PackageScreen extends React.Component {
 
         return (
             <View style={styles.container}>
-                <PackageScreenMap
-                    marker={marker}
-                    onRegionChangeComplete={this.onRegionChangeComplete.bind(this)}
-                >
-                    {
-                        this.state.isChoosing
-                        &&
+                {
+                    this.state.showMap
+                        ?
                         (
-                            this.renderIsChoosing()
+                            <PackageScreenMap
+                                marker={marker}
+                                onRegionChangeComplete={this.onRegionChangeComplete.bind(this)}
+                            >
+                                {
+                                    this.state.isChoosing
+                                    &&
+                                    (
+                                        this.renderIsChoosing()
+                                    )
+                                }
+                                {
+                                    !this.state.isChoosing
+                                    &&
+                                    (
+                                        <View style={styles.overlayContainer}>
+                                            <ImageBackground
+                                                style={styles.imageBackground}
+                                                imageStyle={styles.image}
+                                                source={require('../assets/images/login-background.jpg')}
+                                            >
+                                                <Text style={styles.locationText}>{pkg.LOCATION}</Text>
+
+                                            </ImageBackground>
+
+                                            <View style={styles.detailColumns}>
+                                                <View style={[styles.column, styles.labelColumn]}>
+                                                    <View style={styles.row}>
+                                                        <Text style={styles.detailLabel}>დავალიანება:</Text>
+                                                    </View>
+                                                    <View style={styles.row}>
+                                                        <Text style={styles.detailLabel}>სტატუსი:</Text>
+                                                    </View>
+                                                    <View style={styles.row}>
+                                                        <Text style={styles.detailLabel}>TRACKING #:</Text>
+                                                    </View>
+
+                                                </View>
+
+                                                <View style={[styles.column, styles.detailColumn]}>
+                                                    <View style={styles.row}>
+                                                        <Text style={[styles.detailText,
+                                                        hasNegativeBalance(pkg)
+                                                            ? styles.negativeBalance
+                                                            : styles.positiveBalance]}>
+                                                            {pkg.tracking_balance}
+                                                        </Text>
+                                                    </View>
+                                                    <View style={styles.row}>
+                                                        <Text style={styles.detailText}>
+                                                            {pkg.STATUS}
+                                                        </Text>
+                                                    </View>
+                                                    <View style={styles.row}>
+                                                        <Text style={styles.detailText}>
+                                                            {pkg.trackingnumber}
+                                                        </Text>
+                                                    </View>
+                                                </View>
+                                            </View>
+
+                                            <TouchableOpacity
+                                                style={[styles.button]}
+                                                onPress={() => this.startChooseLocation()}
+                                            >
+                                                <Text style={[styles.buttonText]}>
+                                                    მომიტანე
+                                            </Text>
+                                            </TouchableOpacity>
+
+                                        </View>
+                                    )
+                                }
+
+                            </PackageScreenMap>
                         )
-                    }
-                    {
-                        !this.state.isChoosing
-                        &&
-                        (
-                            <View style={styles.overlayContainer}>
-                                <ImageBackground
-                                    style={styles.imageBackground}
-                                    imageStyle={styles.image}
-                                    source={require('../assets/images/login-background.jpg')}
-                                >
-                                    <Text style={styles.locationText}>{pkg.LOCATION}</Text>
+                        :
+                        null
+                }
 
-                                </ImageBackground>
-
-                                <View style={styles.detailColumns}>
-                                    <View style={[styles.column, styles.labelColumn]}>
-                                        <View style={styles.row}>
-                                            <Text style={styles.detailLabel}>დავალიანება:</Text>
-                                        </View>
-                                        <View style={styles.row}>
-                                            <Text style={styles.detailLabel}>სტატუსი:</Text>
-                                        </View>
-                                        <View style={styles.row}>
-                                            <Text style={styles.detailLabel}>TRACKING #:</Text>
-                                        </View>
-
-                                    </View>
-
-                                    <View style={[styles.column, styles.detailColumn]}>
-                                        <View style={styles.row}>
-                                            <Text style={[styles.detailText,
-                                            hasNegativeBalance(pkg)
-                                                ? styles.negativeBalance
-                                                : styles.positiveBalance]}>
-                                                {pkg.tracking_balance}
-                                            </Text>
-                                        </View>
-                                        <View style={styles.row}>
-                                            <Text style={styles.detailText}>
-                                                {pkg.STATUS}
-                                            </Text>
-                                        </View>
-                                        <View style={styles.row}>
-                                            <Text style={styles.detailText}>
-                                                {pkg.trackingnumber}
-                                            </Text>
-                                        </View>
-                                    </View>
-                                </View>
-
-                                <TouchableOpacity
-                                    style={[styles.button]}
-                                    onPress={() => this.startChooseLocation()}
-                                >
-                                    <Text style={[styles.buttonText]}>
-                                        მომიტანე
-                                    </Text>
-                                </TouchableOpacity>
-
-                            </View>
-                        )
-                    }
-
-                </PackageScreenMap>
             </View>
         )
     }

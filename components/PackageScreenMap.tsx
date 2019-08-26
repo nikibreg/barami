@@ -8,8 +8,8 @@ const deltas = {
 }
 
 export default function PackageScreenMap(props) {
-    const { marker, onRegionChangeComplete } = props
-    const [ region, setRegion ] = useState();
+    const { marker, onRegionChangeComplete, onRegionChange } = props
+    const [region, setRegion] = useState();
     const hasMarker = (marker.latitude && marker.longitude)
     if (!region) {
         window.navigator.geolocation.getCurrentPosition((position) => {
@@ -22,43 +22,47 @@ export default function PackageScreenMap(props) {
     }
     return (
         <View style={styles.container}>
-            {
-                region
-                    ?
-                    (
-                        <MapView
-                            key='5uxzw0c56bl368163'
-                            style={styles.mapView}
-                            showsUserLocation={true}
-                            onRegionChangeComplete={onRegionChangeComplete}
-                            region={{
-                                ...region,
-                                ...deltas
-                            }}
-                        >
-                            {
-                                hasMarker
-                                    ?
-                                    (
-                                        <Marker
-                                            image={require('../assets/images/marker.png')}
-                                            coordinate={marker}
-                                            title={marker.title}
-                                            description={marker.title}
-                                        />
-                                    )
-                                    :
-                                    null
+            <View style={styles.mapView}>
+                {
+                    region
+                        ?
+                        (
+                            <MapView
+                                key='5uxzw0c56bl368163'
+                                style={styles.mapView}
+                                cacheEnabled
+                                loadingEnabled
+                                showsUserLocation={true}
+                                onRegionChangeComplete={onRegionChangeComplete}
+                                region={{
+                                    ...region,
+                                    ...deltas
+                                }}
+                            >
+                                {
+                                    hasMarker
+                                        ?
+                                        (
+                                            <Marker
+                                                image={require('../assets/images/marker.png')}
+                                                coordinate={marker}
+                                                title={marker.title}
+                                                description={marker.title}
+                                            />
+                                        )
+                                        :
+                                        null
 
-                            }
-                        </MapView>
+                                }
+                            </MapView>
 
-                    )
-                    :
-                    (
-                        <ActivityIndicator />
-                    )
-            }
+                        )
+                        :
+                        (
+                            <ActivityIndicator />
+                        )
+                }
+            </View>
             {props.children}
         </View>
     )
@@ -72,6 +76,6 @@ const styles = StyleSheet.create({
     mapView: {
         flex: 1,
         display: 'flex',
-        alignItems: 'center'
+        justifyContent: 'center'
     }
 })

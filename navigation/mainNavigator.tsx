@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Platform } from 'react-native';
-import { createDrawerNavigator, createStackNavigator, DrawerActions } from 'react-navigation';
+import { createStackNavigator } from 'react-navigation';
 import SideMenu from '../components/SideMenu';
 import AuthLoadingScreen from '../screens/AuthLoadingScreen';
 import LoginScreen from '../screens/LoginScreen';
 import PackageListScreen from '../screens/PackageListScreen';
 import PackageScreen from '../screens/PackageScreen';
 import AllLocationsScreen from '../screens/AllLocationsScreen';
+import { createDrawerNavigator, DrawerActions } from 'react-navigation-drawer';
 const config = Platform.select({
   web: { headerMode: 'screen' },
   default: {},
@@ -51,6 +52,7 @@ const HomeNavigator = createDrawerNavigator({
   HomeStack
 }, {
     contentComponent: SideMenu as any,
+    drawerType:""
   })
 
 const AuthStack = createStackNavigator(

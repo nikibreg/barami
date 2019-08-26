@@ -24,9 +24,9 @@ const getBalances = async () => {
 }
 let balanceRows = {
     'GEL': { icon: '₾', amount: 0 },
+    'USD': { icon: '$', amount: 0 },
     'BCOIN': { icon: 'B', amount: 0 },
     'OCEAN': { icon: 'OC', amount: 0 },
-    'USD': { icon: '$', amount: 0 }
 }
 
 const renderBalances = () => {
