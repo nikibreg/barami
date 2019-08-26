@@ -242,6 +242,8 @@ const styles = StyleSheet.create({
   input: {
     fontSize: 18,
     marginLeft: 10,
+    height: '100%',
+    width: '100%',
     fontFamily: 'geocaps'
   },
   emailInput: {

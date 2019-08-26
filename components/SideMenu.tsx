@@ -28,7 +28,7 @@ let balanceRows = {
     'OCEAN': { icon: 'OC', amount: 0 },
     'USD': { icon: '$', amount: 0 }
 }
-getBalances()
+
 const renderBalances = () => {
     return Object.keys(balanceRows).map((key, i) => {
         const row = balanceRows[key]
@@ -48,6 +48,7 @@ const renderBalances = () => {
 
 export default function SideMenu(props) {
     const [userInfo, setUserinfo] = useState()
+    getBalances()
     AsyncStorage.getItem('userInfo')
         .then(userInfo => {
             if (userInfo) {
@@ -71,6 +72,11 @@ export default function SideMenu(props) {
             label: 'გზავნილები',
             action: () => { props.navigation.navigate('PackageListScreen') },
             icon: 'ios-airplane'
+        },
+        {
+            label: 'შეკვეთები',
+            action: () => { props.navigation.navigate('PackageListScreen') },
+            icon: 'ios-card'
         },
         {
             label: 'რუკა',

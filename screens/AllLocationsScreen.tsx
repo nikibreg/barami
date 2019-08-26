@@ -1,8 +1,8 @@
 import React from 'react';
-import Map from '../components/Map';
+import PackageScreenMap from '../components/PackageScreenMap';
 
 export default function AllLocationsScreen(props){
     return (
-        <Map></Map>
+        <PackageScreenMap></PackageScreenMap>
     )
 }

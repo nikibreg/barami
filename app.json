@@ -23,6 +23,14 @@
     "assetBundlePatterns": [
       "**/*"
     ],
+    "android": {
+      "package": "com.barami",
+      "config": {
+        "googleMaps":{
+          "apiKey": "5uxzw0c56bl368163"
+        }
+      }
+    },
     "ios": {
       "supportsTablet": true
     }
