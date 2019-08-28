@@ -1,29 +1,25 @@
 import React from "react";
-import { BackHandler, Image, ImageBackground, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { BackHandler, Image, ImageBackground, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import PackageScreenMap from "../components/PackageScreenMap";
-import { hasNegativeBalance } from "../constants/API";
+import { hasNegativeBalance, token } from "../constants/API";
 import Colors from "../constants/Colors";
 import Layout from "../constants/Layout";
 import Package from "../types/Package";
-var markers = [
-    {
-        latlng: {
-            latitude: 41.622733,
-            longitude: 41.622557,
-        },
-        title: 'My sweetheart',
-        subtitle: '1234 Foo Drive'
-    }
-];
+import _ from 'lodash';
 export default class PackageScreen extends React.Component {
     state = {
         showMap: true,
-        isChoosing: false
+        isChoosing: false,
+        locationInputValue: '',
+        markerLocation: {},
+        predictions: [],
+        selectedPrediction: null
     }
+
     constructor(props) {
         super(props)
+        this.onRegionChangeCompleteDebounced = _.debounce(this.onRegionChangeComplete, 200)
     }
-    markerLocation
 
     handleBackPress() {
         if (this.state.isChoosing) {
@@ -37,6 +33,9 @@ export default class PackageScreen extends React.Component {
     }
 
     componentWillMount() {
+        window.navigator.geolocation.getCurrentPosition((position) => {
+            this.setState({ markerLocation: position.coords })
+        })
         BackHandler.addEventListener('hardwareBackPress', this.handleBackPress.bind(this))
     }
 
@@ -53,41 +52,147 @@ export default class PackageScreen extends React.Component {
             isChoosing: true
         })
     }
-
+    onRegionChangeCompleteDebounced
     onRegionChangeComplete(region) {
-        this.markerLocation = region;
+        const { latitude, longitude } = this.state.markerLocation
+        this.setState({
+            markerLocation: region
+        });
+        this.getAddressByLatLng(latitude, longitude)
+            .then(addresses => {
+                const closestMatch = addresses[0];
+                this.setState({
+                    selectedPrediction: null,
+                    locationInputValue: closestMatch,
+                    predictions: []
+                });
+            })
     }
 
-    chooseLocation = () => {
-        console.log(this.markerLocation)
+    async chooseLocation () {
+        const endpoint = 'https://baramiwarehouse.com/UserApiController/balances';
+        const body = new FormData();
+        const TOKEN = await token()
+        body.append('TOKEN', TOKEN);
+        body.append('ID', this.props.navigation.getParam('pkg').ID)
+        body.append('ADDR', this.state.locationInputValue)
+        body.append('lat', this.state.markerLocation.latitude)
+        body.append('long', this.state.markerLocation.longitude)
+        fetch(endpoint, {
+            method: "POST",
+            body
+        })
+        .then(()=>{
+            this.props.navigation.navigate("PackageListScreen")
+        })
+    }
+
+    getAddressByLatLng(latitude, longitude) {
+        const apiKey = 'AIzaSyB8XZKE5kUzfCnQw9eichhuolFToO_I2rM'
+        const sessionToken = '1234567890'
+        const endpoint = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude}, ${longitude}&key=${apiKey}&sessiontoken=${sessionToken}`
+        return fetch(endpoint)
+            .then(r => r.json())
+            .then(json =>
+                json.results.map(result => result.formatted_address)
+            )
+    }
+
+    getLatLngByAddress(address: string) {
+        const apiKey = 'AIzaSyB8XZKE5kUzfCnQw9eichhuolFToO_I2rM'
+        const endpoint = `https://maps.googleapis.com/maps/api/geocode/json?address=${address}&key=${apiKey}`
+        return fetch(endpoint)
+            .then(r => r.json())
+            .then(json => json.results[0].geometry.location)
+    }
+
+    getAddressPredictions() {
+        const { latitude, longitude } = this.state.markerLocation
+        const latlng = `${latitude}, ${longitude}`
+        const input = this.state.locationInputValue;
+        const apiKey = 'AIzaSyB8XZKE5kUzfCnQw9eichhuolFToO_I2rM'
+        const radius = 10 * 1000
+        const endpoint = `https://maps.googleapis.com/maps/api/place/autocomplete/json?radius=${radius}&key=${apiKey}&location=${latlng}&input=${input}`
+        return fetch(endpoint)
+            .then(r => r.json())
+            .then(json =>
+                json.predictions.map(prediction => prediction.description)
+            )
+    }
+
+    onLocInputChange(newInput) {
+        this.setState({ locationInputValue: newInput })
+        this.getAddressPredictions()
+            .then(predictions => {
+                this.setState({ predictions })
+            })
+    }
+
+    selectPrediction(prediction) {
+        this.getLatLngByAddress(prediction)
+            .then(({ lat, lng }) => {
+                this.setState({
+                    locationInputValue: prediction,
+                    markerLocation: {
+                        latitude: lat,
+                        longitude: lng
+                    },
+                    selectedPrediction: {
+                        latitude: lat,
+                        longitude: lng
+                    },
+                    predictions: []
+                })
+            })
     }
 
     renderIsChoosing() {
+        const predictions = this.state.predictions.map((prediction, i) => (
+            <Text key={i}
+                style={styles.predictionText}
+                onPress={() =>
+                    this.selectPrediction(prediction)}>
+                {prediction}
+            </Text>
+        ))
         return (
-            <View style={styles.isChoosingContainer}>
+            <View
+                style={styles.isChoosingView}
+            >
+                <TextInput
+                    placeholder="Where..."
+                    value={this.state.locationInputValue}
+                    style={styles.locationInput}
+                    onChangeText={this.onLocInputChange.bind(this)}
+                >
+                </TextInput>
+                <View style={styles.predictionsView}>
+                    {predictions}
+                </View>
+                <Image
+                    style={styles.centerMarker}
+                    source={require('../assets/images/marker.png')}
+                />
                 <TouchableOpacity style={styles.chooseLocationButton}
                     onPress={this.chooseLocation.bind(this)}>
                     <Text style={styles.chooseLocationButtonText}>აქ</Text>
                 </TouchableOpacity>
-                <View style={styles.centerMarkerContainer}>
-                    <Image
-                        style={styles.centerMarker}
-                        source={require('../assets/images/marker.png')}
-                    />
-                </View>
+
             </View>
         )
     }
 
     render() {
         const pkg: Package = this.props.navigation.getParam('pkg');
+
         const marker = {
             latitude: +pkg.LAT,
             longitude: +pkg.LONG,
             title: pkg.LOCATION
         }
-
-
+        const region = (marker.latitude && marker.longitude)
+            ? marker
+            : this.state.markerLocation;
         return (
             <View style={styles.container}>
                 {
@@ -95,8 +200,10 @@ export default class PackageScreen extends React.Component {
                         ?
                         (
                             <PackageScreenMap
+                                region={region}
                                 marker={marker}
-                                onRegionChangeComplete={this.onRegionChangeComplete.bind(this)}
+                                selectedPrediction={this.state.selectedPrediction}
+                                onRegionChangeComplete={this.onRegionChangeCompleteDebounced.bind(this)}
                             >
                                 {
                                     this.state.isChoosing
@@ -230,8 +337,6 @@ const styles = StyleSheet.create({
         justifyContent: "space-between"
     },
     labelColumn: {
-        // flex: 1
-
     },
     detailColumn: {
         flex: 1,
@@ -254,10 +359,14 @@ const styles = StyleSheet.create({
     negativeBalance: {
         color: 'red'
     },
+    isChoosingView: {
+        position: 'absolute',
+        height: '100%',
+        width: '100%'
+    },
     button: {
         marginHorizontal: 10,
         marginVertical: 10,
-        // width: ,
         backgroundColor: Colors.tintColor,
         height: 50,
         borderRadius: 10,
@@ -269,45 +378,65 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontFamily: 'geocaps'
     },
-    centerMarkerContainer: {
-        position: 'absolute',
-        left: 0,
-        top: 0,
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center'
-    },
     centerMarker: {
+        position: 'absolute',
+        left: '50%',
+        top: '50%',
         width: 50,
         height: 50,
         transform: [
-            { translateY: -50 }
+            { translateY: -50 },
+            { translateX: -25 }
         ]
     },
     chooseLocationButton: {
+        width: '90%',
+        left: Layout.window.width * 0.1 / 2,
         position: 'absolute',
         bottom: 0,
-        width: '90%',
-        marginHorizontal: (Layout.window.width - (Layout.window.width * 0.9)) / 2,
-        marginVertical: 10,
         backgroundColor: Colors.tintColor,
         height: 50,
         borderRadius: 10,
         alignItems: "center",
         justifyContent: "center",
+        marginVertical: 10,
     },
     chooseLocationButtonText: {
         color: "white",
         fontSize: 18,
         fontFamily: 'geocaps'
     },
-    isChoosingContainer: {
+    locationInput: {
+        left: Layout.window.width * 0.1 / 2,
+        marginVertical: 10,
         position: 'absolute',
+        display: 'flex',
+        height: 50,
         top: 0,
-        left: 0,
-        height: '100%',
-        width: '100%'
+        width: '90%',
+        paddingHorizontal: 20,
+        opacity: 0.9,
+        backgroundColor: 'white',
+        textAlignVertical: 'center',
+        color: Colors.tintColor,
+        borderRadius: 10,
+    },
+    predictionsView: {
+        width: '90%',
+        position: 'absolute',
+        paddingHorizontal: 20,
+        top: 50,
+        left: Layout.window.width * 0.1 / 2,
+        backgroundColor: 'white',
+        textAlignVertical: 'center',
+        borderBottomLeftRadius: 10,
+        borderBottomRightRadius: 10,
+        opacity: 0.9,
+    },
+    predictionText: {
+        color: Colors.tintColor,
+        textAlignVertical: 'center',
+        height: 20,
+        marginVertical: 5,
     }
 })

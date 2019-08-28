@@ -52,7 +52,7 @@ const HomeNavigator = createDrawerNavigator({
   HomeStack
 }, {
     contentComponent: SideMenu as any,
-    drawerType:""
+    drawerType:"back"
   })
 
 const AuthStack = createStackNavigator(
