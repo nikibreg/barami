@@ -8,6 +8,7 @@ import LoginScreen from '../screens/LoginScreen';
 import PackageListScreen from '../screens/PackageListScreen';
 import PackageScreen from '../screens/PackageScreen';
 import AllLocationsScreen from '../screens/AllLocationsScreen';
+import DeliveryTariffScreen from '../screens/DeliveryTariffScreen'
 import { createDrawerNavigator, DrawerActions } from 'react-navigation-drawer';
 const config = Platform.select({
   web: { headerMode: 'screen' },
@@ -41,7 +42,8 @@ const HomeStack = createStackNavigator(
   {
     PackageListScreen,
     PackageScreen,
-    AllLocationsScreen
+    DeliveryTariffScreen,
+    AllLocationsScreen,
   },
   {
     defaultNavigationOptions: drawerNavigationOptions,

@@ -1,0 +1,161 @@
+import React, { useState } from 'react';
+import { AsyncStorage, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { BalanceRows } from "../constants/API";
+import Layout from '../constants/Layout';
+
+export default function DeliveryTariffScreen(props) {
+    const [balances, setBalances] = useState();
+    const cost = props.navigation.getParam('cost')
+    if (!balances) {
+        AsyncStorage.getItem('balances')
+            .then(r => {
+                r = JSON.parse(r)
+                let balanceRows = new BalanceRows()
+                for (let key in balanceRows) {
+                    balanceRows[key].amount = r[key];
+                }
+                setBalances(balanceRows)
+            })
+    }
+
+    const isEnough = (balance) => {
+        return balance.amount >= cost
+    }
+
+    const buy = () =>{
+        props.navigation.navigate("PackageListScreen")
+    }
+
+    const renderButtons = () => {
+        return (
+            <View style={styles.buttonsView}>
+                {
+                    Object.keys(balances).map((key, i) => {
+                        const balance = balances[key]
+                        return (
+                            <TouchableOpacity
+                                key={i}
+                                onPress={buy}
+                                disabled={!isEnough(balance)}
+                                style={[styles.paymentMethodButton, 
+                                !isEnough(balance) 
+                                && styles.disabledButton]}>
+                                <View style={styles.left}>
+                                    <Text style={styles.paymentMethodIcon}>
+                                        {balance.icon}
+                                    </Text>
+                                    <Text style={styles.paymentMethodLabel}>
+                                        {balance.label}
+                                        {
+                                            !isEnough(balance) ? ' (insufficient funds)' : null
+                                        }
+                                    </Text>
+                                </View>
+                                <View style={styles.right}>
+                                    <Text style={[styles.paymentMethodAmount,
+                                    isEnough(balance) ? styles.green : styles.red]}>
+                                        {balance.amount}
+                                    </Text>
+                                </View>
+                            </TouchableOpacity>
+                        )
+                    })
+                }
+            </View>
+        )
+    }
+
+    return (
+        <View style={styles.container}>
+            <View style={styles.headerView}>
+                <Text style={[styles.headerText, styles.smallHeaderText]}>
+                    Order:
+                </Text>
+                <Text style={[styles.headerText, styles.bigHeaderText]}>
+                    {cost}
+                </Text>
+                <Text style={[styles.headerText, styles.smallHeaderText]}>
+                    Choose your payment method:
+                </Text>
+            </View>
+            {
+                balances ? renderButtons() : null
+            }
+        </View>
+    )
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#F8F8FA'
+    },
+    headerView: {
+        flex: 1,
+        backgroundColor: '#3B3D5B'
+    },
+    headerText: {
+        flex: 1,
+        textAlignVertical: 'center',
+        textAlign: 'center',
+        color: 'white',
+    },
+    smallHeaderText: {
+        fontSize: 18,
+        opacity: 0.6
+    },
+    bigHeaderText: {
+        fontSize: 60,
+        fontWeight: 'bold'
+    },
+    buttonsView: {
+        flex: 2
+    },
+    paymentMethodButton: {
+        height: 60,
+        width: Layout.window.width - 20,
+        display: 'flex',
+        flexDirection: 'row',
+        paddingHorizontal: 10,
+        borderRadius: 10,
+        elevation: 2,
+        marginVertical: 10,
+        marginHorizontal: 10,
+        backgroundColor: 'white'
+    },
+    disabledButton: {
+        opacity: 0.8
+    },
+    left: {
+        flex: 1,
+        flexDirection: "row",
+        alignItems: 'center',
+        justifyContent: 'flex-start'
+    },
+    right: {
+        flex: 1,
+        flexDirection: "row",
+        alignItems: 'center',
+        justifyContent: 'flex-end'
+    },
+    paymentMethodIcon: {
+        fontWeight: 'bold',
+        fontSize: 25,
+        marginRight: 20
+    },
+    paymentMethodLabel: {
+        fontWeight: 'bold',
+        fontSize: 15
+    },
+    paymentMethodAmount: {
+        fontWeight: 'bold',
+        fontSize: 25,
+        opacity: 0.5
+    },
+    green: {
+        color: "green"
+    },
+    red: {
+        color: 'red'
+    }
+})

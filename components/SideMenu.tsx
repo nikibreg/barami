@@ -3,7 +3,7 @@ import React from 'react';
 import { AsyncStorage, StyleSheet, Text, View } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { NavigationActions } from 'react-navigation';
-import { token } from '../constants/API';
+import { token, BalanceRows } from '../constants/API';
 import Colors from '../constants/Colors';
 import balances from '../types/Balances';
 const getBalances = async () => {
@@ -11,7 +11,7 @@ const getBalances = async () => {
     const body = new FormData();
     const TOKEN = await token()
     body.append('TOKEN', TOKEN);
-    let r: balances = await fetch(endpoint, {
+    let r: BalanceRows = await fetch(endpoint, {
         body,
         method: 'post'
     })
@@ -20,13 +20,9 @@ const getBalances = async () => {
     for (let key in balanceRows) {
         balanceRows[key].amount = r[key];
     }
+    return r
 }
-let balanceRows = {
-    'GEL': { icon: '₾', amount: 0 },
-    'USD': { icon: '$', amount: 0 },
-    'BCOIN': { icon: 'B', amount: 0 },
-    'OCEAN': { icon: 'OC', amount: 0 },
-}
+let balanceRows = new BalanceRows();
 
 const renderBalances = () => {
     return Object.keys(balanceRows).map((key, i) => {
@@ -64,6 +60,9 @@ export default class SideMenu extends React.Component {
 
     componentWillMount() {
         getBalances()
+        .then(balances=>{
+            AsyncStorage.setItem('balances', JSON.stringify(balances))
+        })
     }
 
 

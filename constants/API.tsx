@@ -15,3 +15,10 @@ export const token = async () => {
 export const hasNegativeBalance = (pkg: Package) => {
     return +pkg.tracking_balance < 0;
 }
+
+export class BalanceRows {
+    GEL = { icon: '₾', amount: 0, label: 'Georgian Lari' }
+    USD = { icon: '$', amount: 0, label: 'US Dollar' }
+    BCOIN = { icon: 'B', amount: 0, label: 'B Coin' }
+    OCEAN = { icon: 'OC', amount: 0, label: 'OCEAN Coin' }
+}

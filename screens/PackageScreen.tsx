@@ -1,11 +1,11 @@
+import _ from 'lodash';
 import React from "react";
-import { BackHandler, Image, ImageBackground, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { BackHandler, Image, ImageBackground, StyleSheet, Text, TextInput, TouchableOpacity, View, AsyncStorage } from "react-native";
 import PackageScreenMap from "../components/PackageScreenMap";
 import { hasNegativeBalance, token } from "../constants/API";
 import Colors from "../constants/Colors";
 import Layout from "../constants/Layout";
 import Package from "../types/Package";
-import _ from 'lodash';
 export default class PackageScreen extends React.Component {
     state = {
         showMap: true,
@@ -60,7 +60,6 @@ export default class PackageScreen extends React.Component {
         });
         this.getAddressByLatLng(latitude, longitude)
             .then(addresses => {
-                console.log('addresses', addresses)
                 const closestMatch = addresses[0];
                 this.setState({
                     selectedPrediction: null,
@@ -70,7 +69,7 @@ export default class PackageScreen extends React.Component {
             })
     }
 
-    async chooseLocation () {
+    async chooseLocation() {
         const endpoint = 'https://baramiwarehouse.com/UserApiController/order';
         const body = new FormData();
         const TOKEN = await token()
@@ -83,9 +82,12 @@ export default class PackageScreen extends React.Component {
             method: "POST",
             body
         })
-        .then(async (r)=>{
-            this.props.navigation.navigate("PackageListScreen")
-        })
+            .then(async (r) => {
+                const { RATE } = await r.json()
+                this.props.navigation.navigate("DeliveryTariffScreen", {
+                    cost: RATE
+                })
+            })
     }
 
     getAddressByLatLng(latitude, longitude) {
@@ -94,11 +96,7 @@ export default class PackageScreen extends React.Component {
         const endpoint = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude}, ${longitude}&key=${apiKey}&sessiontoken=${sessionToken}`
         return fetch(endpoint)
             .then(r => r.json())
-            .then(json =>{
-                console.log(json)
-                return json.results.map(result => result.formatted_address)
-            }
-            )
+            .then(json => json.results.map(result => result.formatted_address))
     }
 
     getLatLngByAddress(address: string) {
