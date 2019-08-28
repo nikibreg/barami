@@ -1,12 +1,11 @@
-import React, { useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
 import { AsyncStorage, StyleSheet, Text, View } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { NavigationActions } from 'react-navigation';
-import Colors from '../constants/Colors';
-import { Ionicons } from '@expo/vector-icons';
 import { token } from '../constants/API';
+import Colors from '../constants/Colors';
 import balances from '../types/Balances';
-
 const getBalances = async () => {
     const endpoint = 'https://baramiwarehouse.com/UserApiController/balances';
     const body = new FormData();
@@ -46,89 +45,104 @@ const renderBalances = () => {
 }
 
 
-export default function SideMenu(props) {
-    const [userInfo, setUserinfo] = useState()
-    getBalances()
-    AsyncStorage.getItem('userInfo')
-        .then(userInfo => {
-            if (userInfo) {
-                setUserinfo(JSON.parse(userInfo))
-            }
-        })
+export default class SideMenu extends React.Component {
+    setUserinfo(userInfo) {
+        this.setState({ userInfo })
+    }
+    constructor(props) {
+        super(props);
+        this.state = {
+            userInfo: null
+        }
+        AsyncStorage.getItem('userInfo')
+            .then(userInfo => {
+                if (userInfo) {
+                    this.setUserinfo(JSON.parse(userInfo))
+                }
+            })
+    }
 
-    const navigate = (routeName: string) => {
+    componentWillMount() {
+        getBalances()
+    }
+
+
+    navigate(routeName: string) {
         const navigationAction = NavigationActions.navigate({
             routeName
         })
-        props.navigation.dispatch(navigationAction)
+        this.props.navigation.dispatch(navigationAction)
     }
-    const logout = () => {
+    logout() {
         AsyncStorage.removeItem('userInfo', () => {
-            navigate('Auth')
+            this.navigate('Auth')
         })
     }
-    const menuItems = [
+    menuItems = [
         {
             label: 'გზავნილები',
-            action: () => { props.navigation.navigate('PackageListScreen') },
+            action: () => { this.props.navigation.navigate('PackageListScreen') },
             icon: 'ios-airplane'
         },
         {
             label: 'შეკვეთები',
-            action: () => { props.navigation.navigate('PackageListScreen') },
+            action: () => { this.props.navigation.navigate('PackageListScreen') },
             icon: 'ios-card'
         },
         {
             label: 'რუკა',
-            action: () => { props.navigation.navigate('AllLocationsScreen') },
+            action: () => { this.props.navigation.navigate('AllLocationsScreen') },
             icon: 'ios-map'
         },
         {
             label: 'გასვლა',
-            action: () => { logout() },
+            action: () => { this.logout() },
             icon: 'ios-exit'
         }
     ]
-    return (
-        <View>
-            <View
-                style={styles.cover}
-            >
-                <View style={styles.coverTextsContainer}>
-                    <Text style={styles.coverName}>
-                        {userInfo && userInfo.NAME}
-                    </Text>
-                    <Text style={styles.coverEmail}>
-                        {userInfo && userInfo.EMAIL}
-                    </Text>
+    render() {
+
+        return (
+            <View>
+                <View
+                    style={styles.cover}
+                >
+                    <View style={styles.coverTextsContainer}>
+                        <Text style={styles.coverName}>
+                            {this.state.userInfo && this.state.userInfo.NAME}
+                        </Text>
+                        <Text style={styles.coverEmail}>
+                            {this.state.userInfo && this.state.userInfo.EMAIL}
+                        </Text>
+                    </View>
+                    <View style={styles.balancesContainer}>
+                        {
+                            renderBalances()
+                        }
+                    </View>
                 </View>
-                <View style={styles.balancesContainer}>
+
+                <View style={styles.buttons}>
                     {
-                        renderBalances()
+                        this.menuItems.map((menuItem, i) => {
+                            return (
+                                <TouchableOpacity
+                                    key={i}
+                                    style={styles.button}
+                                    onPress={() => menuItem.action()}>
+                                    <Ionicons name={menuItem.icon} style={styles.buttonIcon} />
+                                    <Text style={styles.buttonText}>
+                                        {menuItem.label}
+                                    </Text>
+                                </TouchableOpacity>
+                            )
+                        })
                     }
+
                 </View>
             </View>
-
-            <View style={styles.buttons}>
-                {
-                    menuItems.map((menuItem, i) => {
-                        return (
-                            <TouchableOpacity
-                                key={i}
-                                style={styles.button}
-                                onPress={() => menuItem.action()}>
-                                <Ionicons name={menuItem.icon} style={styles.buttonIcon} />
-                                <Text style={styles.buttonText}>
-                                    {menuItem.label}
-                                </Text>
-                            </TouchableOpacity>
-                        )
-                    })
-                }
-
-            </View>
-        </View>
-    )
+        )
+    }
 }
 
 const styles = StyleSheet.create({
@@ -167,7 +181,7 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         // fontWeight: 'bold',
         fontSize: 15,
-        fontFamily:'geocaps'
+        fontFamily: 'geocaps'
     },
     buttonIcon: {
         color: Colors.tintColor,
@@ -181,7 +195,7 @@ const styles = StyleSheet.create({
         display: 'flex',
         alignItems: 'center',
         flexDirection: 'row',
-        justifyContent:'center'
+        justifyContent: 'center'
     },
     currencyAmount: {
         fontSize: 12,

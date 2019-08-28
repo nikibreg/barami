@@ -60,6 +60,7 @@ export default class PackageScreen extends React.Component {
         });
         this.getAddressByLatLng(latitude, longitude)
             .then(addresses => {
+                console.log('addresses', addresses)
                 const closestMatch = addresses[0];
                 this.setState({
                     selectedPrediction: null,
@@ -70,7 +71,7 @@ export default class PackageScreen extends React.Component {
     }
 
     async chooseLocation () {
-        const endpoint = 'https://baramiwarehouse.com/UserApiController/balances';
+        const endpoint = 'https://baramiwarehouse.com/UserApiController/order';
         const body = new FormData();
         const TOKEN = await token()
         body.append('TOKEN', TOKEN);
@@ -78,11 +79,11 @@ export default class PackageScreen extends React.Component {
         body.append('ADDR', this.state.locationInputValue)
         body.append('lat', this.state.markerLocation.latitude)
         body.append('long', this.state.markerLocation.longitude)
-        fetch(endpoint, {
+        return fetch(endpoint, {
             method: "POST",
             body
         })
-        .then(()=>{
+        .then(async (r)=>{
             this.props.navigation.navigate("PackageListScreen")
         })
     }
@@ -93,8 +94,10 @@ export default class PackageScreen extends React.Component {
         const endpoint = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude}, ${longitude}&key=${apiKey}&sessiontoken=${sessionToken}`
         return fetch(endpoint)
             .then(r => r.json())
-            .then(json =>
-                json.results.map(result => result.formatted_address)
+            .then(json =>{
+                console.log(json)
+                return json.results.map(result => result.formatted_address)
+            }
             )
     }
 

@@ -18,6 +18,7 @@ export default class PackageListScreen extends React.Component {
         const body = new FormData();
         const TOKEN = await token();
         body.append("TOKEN", TOKEN);
+        console.log(TOKEN)
         let r: Package[] = await fetch(endpoint, {
             body,
             method: "post"
