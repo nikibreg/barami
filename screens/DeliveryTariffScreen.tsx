@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { AsyncStorage, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { BalanceRows } from "../constants/API";
+import { BalanceRows, rateKeys } from "../constants/API";
 import Layout from '../constants/Layout';
 
 export default function DeliveryTariffScreen(props) {
     const [balances, setBalances] = useState();
-    const cost = props.navigation.getParam('cost')
+    const rates = props.navigation.getParam('rates');
     if (!balances) {
         AsyncStorage.getItem('balances')
             .then(r => {
@@ -18,12 +18,23 @@ export default function DeliveryTariffScreen(props) {
             })
     }
 
-    const isEnough = (balance) => {
-        return balance.amount >= cost
+    const isEnough = (key) => {
+        const balance = balances[key]
+        return balance.amount >= rates[rateKeys[key]]
     }
 
-    const buy = () =>{
-        props.navigation.navigate("PackageListScreen")
+    const buy = async (balance) => {
+        const body = props.navigation.getParam('body')
+        const endpoint = 'https://baramiwarehouse.com/UserApiController/order';
+        return fetch(endpoint, {
+            method: "POST",
+            body
+        })
+            .then(async (r) => {
+                console.log('ordered!')
+                props.navigation.navigate("PackageListScreen")
+            })
+
     }
 
     const renderButtons = () => {
@@ -35,10 +46,10 @@ export default function DeliveryTariffScreen(props) {
                         return (
                             <TouchableOpacity
                                 key={i}
-                                onPress={buy}
-                                disabled={!isEnough(balance)}
-                                style={[styles.paymentMethodButton, 
-                                !isEnough(balance) 
+                                onPress={() => buy(balance)}
+                                disabled={!isEnough(key)}
+                                style={[styles.paymentMethodButton,
+                                !isEnough(key)
                                 && styles.disabledButton]}>
                                 <View style={styles.left}>
                                     <Text style={styles.paymentMethodIcon}>
@@ -47,13 +58,13 @@ export default function DeliveryTariffScreen(props) {
                                     <Text style={styles.paymentMethodLabel}>
                                         {balance.label}
                                         {
-                                            !isEnough(balance) ? ' (insufficient funds)' : null
+                                            !isEnough(key) ? ' (insufficient funds)' : null
                                         }
                                     </Text>
                                 </View>
                                 <View style={styles.right}>
                                     <Text style={[styles.paymentMethodAmount,
-                                    isEnough(balance) ? styles.green : styles.red]}>
+                                    isEnough(key) ? styles.green : styles.red]}>
                                         {balance.amount}
                                     </Text>
                                 </View>
@@ -72,7 +83,7 @@ export default function DeliveryTariffScreen(props) {
                     Order:
                 </Text>
                 <Text style={[styles.headerText, styles.bigHeaderText]}>
-                    {cost}
+                    $ {rates.RATE_USD}
                 </Text>
                 <Text style={[styles.headerText, styles.smallHeaderText]}>
                     Choose your payment method:

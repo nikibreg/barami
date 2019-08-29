@@ -38,12 +38,16 @@ PackageScreen.navigationOptions = {
   title: 'გზავნილი',
 };
 
+AllLocationsScreen.navigationOptions = {
+  title: 'All Locations',
+};
+
 const HomeStack = createStackNavigator(
   {
+    AllLocationsScreen,
     PackageListScreen,
     PackageScreen,
     DeliveryTariffScreen,
-    AllLocationsScreen,
   },
   {
     defaultNavigationOptions: drawerNavigationOptions,

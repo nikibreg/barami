@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { ActivityIndicator, ListView, StyleSheet, Text, TouchableOpacity, View, RefreshControl } from 'react-native';
-import { token, hasNegativeBalance } from '../constants/API';
+import { token, hasNegativeBalance, getPackages } from '../constants/API';
 import Colors from '../constants/Colors';
 import Package from '../types/Package';
 export default class PackageListScreen extends React.Component {
@@ -14,20 +14,11 @@ export default class PackageListScreen extends React.Component {
     }
     getPackages = async () => {
         this.setState({ refreshing: true })
-        const endpoint = "https://baramiwarehouse.com/UserApiController/packages";
-        const body = new FormData();
-        const TOKEN = await token();
-        body.append("TOKEN", TOKEN);
-        console.log(TOKEN)
-        let r: Package[] = await fetch(endpoint, {
-            body,
-            method: "post"
-        })
-            .then(r => {
+        return getPackages()
+            .then(packages => {
                 this.setState({ refreshing: false })
-                return r.json()
+                return packages
             })
-        return r
     }
     componentDidMount() {
         return this.getPackages()

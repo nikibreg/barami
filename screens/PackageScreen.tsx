@@ -13,7 +13,8 @@ export default class PackageScreen extends React.Component {
         locationInputValue: '',
         markerLocation: {},
         predictions: [],
-        selectedPrediction: null
+        selectedPrediction: null,
+        REGION: null
     }
 
     constructor(props) {
@@ -60,17 +61,31 @@ export default class PackageScreen extends React.Component {
         });
         this.getAddressByLatLng(latitude, longitude)
             .then(addresses => {
-                const closestMatch = addresses[0];
+                const closestMatch = addresses.results[0].formatted_address;
+                const REGION = addresses.results[0].address_components.find(addr => addr.types.includes("sublocality_level_1")).long_name;
                 this.setState({
                     selectedPrediction: null,
                     locationInputValue: closestMatch,
-                    predictions: []
+                    predictions: [],
+                    REGION
                 });
             })
     }
 
+    async getRates() {
+        const endpoint = 'https://baramiwarehouse.com/UserApiController/getRates';
+        const TOKEN = await token()
+        const body = new FormData();
+        body.append('TOKEN', TOKEN)
+        console.log('got rates!')
+        return fetch(endpoint, {
+            method: 'POST',
+            body
+        })
+            .then(r => r.json())
+    }
+
     async chooseLocation() {
-        const endpoint = 'https://baramiwarehouse.com/UserApiController/order';
         const body = new FormData();
         const TOKEN = await token()
         body.append('TOKEN', TOKEN);
@@ -78,14 +93,12 @@ export default class PackageScreen extends React.Component {
         body.append('ADDR', this.state.locationInputValue)
         body.append('lat', this.state.markerLocation.latitude)
         body.append('long', this.state.markerLocation.longitude)
-        return fetch(endpoint, {
-            method: "POST",
-            body
-        })
-            .then(async (r) => {
-                const { RATE } = await r.json()
+        body.append('REGION', this.state.REGION)
+        this.getRates()
+            .then(async (rates) => {
                 this.props.navigation.navigate("DeliveryTariffScreen", {
-                    cost: RATE
+                    body,
+                    rates
                 })
             })
     }
@@ -96,7 +109,7 @@ export default class PackageScreen extends React.Component {
         const endpoint = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude}, ${longitude}&key=${apiKey}&sessiontoken=${sessionToken}`
         return fetch(endpoint)
             .then(r => r.json())
-            .then(json => json.results.map(result => result.formatted_address))
+        // .then(json => json.results.map(result => result.formatted_address))
     }
 
     getLatLngByAddress(address: string) {
@@ -104,7 +117,7 @@ export default class PackageScreen extends React.Component {
         const endpoint = `https://maps.googleapis.com/maps/api/geocode/json?address=${address}&key=${apiKey}`
         return fetch(endpoint)
             .then(r => r.json())
-            .then(json => json.results[0].geometry.location)
+        // .then(json => json.results[0].geometry.location)
     }
 
     getAddressPredictions() {
@@ -131,7 +144,9 @@ export default class PackageScreen extends React.Component {
 
     selectPrediction(prediction) {
         this.getLatLngByAddress(prediction)
-            .then(({ lat, lng }) => {
+            .then((json) => {
+                const { lat, lng } = json.results[0].geometry.location
+                const REGION = json.results[0].address_components.find(addr => addr.types.includes("sublocality_level_1")).long_name;
                 this.setState({
                     locationInputValue: prediction,
                     markerLocation: {
@@ -142,7 +157,8 @@ export default class PackageScreen extends React.Component {
                         latitude: lat,
                         longitude: lng
                     },
-                    predictions: []
+                    predictions: [],
+                    REGION
                 })
             })
     }

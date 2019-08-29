@@ -22,3 +22,23 @@ export class BalanceRows {
     BCOIN = { icon: 'B', amount: 0, label: 'B Coin' }
     OCEAN = { icon: 'OC', amount: 0, label: 'OCEAN Coin' }
 }
+
+export const rateKeys = {
+    GEL: "RATE_GEL",
+    USD: "RATE_USD",
+    BCOIN: "RATE_BCOIN",
+    OCEAN: "RATE_OCEAN",
+}
+
+export const getPackages = async () => {
+    const endpoint = "https://baramiwarehouse.com/UserApiController/packages";
+    const body = new FormData();
+    const TOKEN = await token();
+    body.append("TOKEN", TOKEN);
+    let r: Package[] = await fetch(endpoint, {
+        body,
+        method: "post"
+    })
+        .then(r => r.json())
+    return r
+}
