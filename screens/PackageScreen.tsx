@@ -21,6 +21,9 @@ export default class PackageScreen extends React.Component {
     constructor(props) {
         super(props)
         this.onRegionChangeCompleteDebounced = _.debounce(this.onRegionChangeComplete, 200)
+        this.onRegionChangeDebounced = _.debounce(this.onRegionChange, 200, {
+            leading: true
+        })
     }
 
     handleBackPress() {
@@ -203,6 +206,7 @@ export default class PackageScreen extends React.Component {
             </View>
         )
     }
+    onRegionChangeDebounced
     onRegionChange() {
         this.setState({ disabledButton: true })
     }
@@ -228,7 +232,7 @@ export default class PackageScreen extends React.Component {
                                 region={region}
                                 marker={marker}
                                 selectedPrediction={this.state.selectedPrediction}
-                                onRegionChange={this.onRegionChange.bind(this)}
+                                onRegionChange={this.onRegionChangeDebounced.bind(this)}
                                 onRegionChangeComplete={this.onRegionChangeCompleteDebounced.bind(this)}
                             >
                                 {
