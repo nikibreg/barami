@@ -198,7 +198,7 @@ export default class PackageScreen extends React.Component {
                     onPress={this.chooseLocation.bind(this)}>
                     <Text style={styles.chooseLocationButtonText}>აქ</Text>
                 </TouchableOpacity>
-                <ActivityIndicator style={styles.loading} />
+                <ActivityIndicator size={40} color={Colors.tintColor} style={styles.loading} />
 
             </View>
         )
@@ -433,7 +433,6 @@ const styles = StyleSheet.create({
         left: Layout.window.width * 0.1 / 2,
         position: 'absolute',
         bottom: 0,
-        color: Colors.tintColor,
         height: 50,
         borderRadius: 10,
         alignItems: "center",
