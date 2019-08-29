@@ -85,7 +85,7 @@ export default class SideMenu extends React.Component {
         },
         {
             label: 'შეკვეთები',
-            action: () => { this.props.navigation.navigate('PackageListScreen') },
+            action: () => { this.props.navigation.navigate('OrderListScreen') },
             icon: 'ios-card'
         },
         {

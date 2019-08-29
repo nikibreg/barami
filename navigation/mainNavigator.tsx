@@ -9,6 +9,7 @@ import PackageListScreen from '../screens/PackageListScreen';
 import PackageScreen from '../screens/PackageScreen';
 import AllLocationsScreen from '../screens/AllLocationsScreen';
 import DeliveryTariffScreen from '../screens/DeliveryTariffScreen'
+import OrderListScreen from '../screens/OrderListScreen'
 import { createDrawerNavigator, DrawerActions } from 'react-navigation-drawer';
 const config = Platform.select({
   web: { headerMode: 'screen' },
@@ -27,7 +28,7 @@ const drawerNavigationOptions = ({ navigation }) => ({
   headerTitleStyle: {
     fontFamily: "geocaps",
     fontWeight: "normal"
-  }, 
+  },
 })
 
 PackageListScreen.navigationOptions = {
@@ -42,11 +43,16 @@ AllLocationsScreen.navigationOptions = {
   title: 'All Locations',
 };
 
+OrderListScreen.navigationOptions = {
+  title: 'My Orders',
+};
+
 const HomeStack = createStackNavigator(
   {
-    AllLocationsScreen,
     PackageListScreen,
     PackageScreen,
+    AllLocationsScreen,
+    OrderListScreen,
     DeliveryTariffScreen,
   },
   {
@@ -58,7 +64,7 @@ const HomeNavigator = createDrawerNavigator({
   HomeStack
 }, {
     contentComponent: SideMenu as any,
-    drawerType:"back"
+    drawerType: "back"
   })
 
 const AuthStack = createStackNavigator(

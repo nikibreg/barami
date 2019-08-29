@@ -19,7 +19,9 @@ export default function AllLocationsScreen(props) {
     if (!markers) {
         getPackages()
             .then(packages => {
-                let markers = packages.map(pkg => {
+                let markers = packages
+                .filter(pkg=>pkg.LAT && pkg.LONG)
+                .map(pkg => {
                     let marker = {
                         coordinate: {
                             latitude: +pkg.LAT,
