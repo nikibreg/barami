@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import React from "react";
-import { BackHandler, Image, ImageBackground, StyleSheet, Text, TextInput, TouchableOpacity, View, AsyncStorage } from "react-native";
+import { BackHandler, Image, ImageBackground, StyleSheet, Text, TextInput, TouchableOpacity, View, AsyncStorage, ActivityIndicator } from "react-native";
 import PackageScreenMap from "../components/PackageScreenMap";
 import { hasNegativeBalance, token } from "../constants/API";
 import Colors from "../constants/Colors";
@@ -14,7 +14,8 @@ export default class PackageScreen extends React.Component {
         markerLocation: {},
         predictions: [],
         selectedPrediction: null,
-        REGION: null
+        REGION: null,
+        disabledButton: false
     }
 
     constructor(props) {
@@ -67,7 +68,8 @@ export default class PackageScreen extends React.Component {
                     selectedPrediction: null,
                     locationInputValue: closestMatch,
                     predictions: [],
-                    REGION
+                    REGION,
+                    disabledButton: false
                 });
             })
     }
@@ -190,13 +192,19 @@ export default class PackageScreen extends React.Component {
                     style={styles.centerMarker}
                     source={require('../assets/images/marker.png')}
                 />
-                <TouchableOpacity style={styles.chooseLocationButton}
+                <TouchableOpacity
+                    disabled={this.state.disabledButton}
+                    style={[styles.chooseLocationButton, this.state.disabledButton ? styles.disabledButton : null]}
                     onPress={this.chooseLocation.bind(this)}>
                     <Text style={styles.chooseLocationButtonText}>აქ</Text>
                 </TouchableOpacity>
+                <ActivityIndicator style={styles.loading} />
 
             </View>
         )
+    }
+    onRegionChange() {
+        this.setState({ disabledButton: true })
     }
 
     render() {
@@ -220,6 +228,7 @@ export default class PackageScreen extends React.Component {
                                 region={region}
                                 marker={marker}
                                 selectedPrediction={this.state.selectedPrediction}
+                                onRegionChange={this.onRegionChange.bind(this)}
                                 onRegionChangeComplete={this.onRegionChangeCompleteDebounced.bind(this)}
                             >
                                 {
@@ -287,7 +296,6 @@ export default class PackageScreen extends React.Component {
                                                     მომიტანე
                                             </Text>
                                             </TouchableOpacity>
-
                                         </View>
                                     )
                                 }
@@ -407,11 +415,25 @@ const styles = StyleSheet.create({
         ]
     },
     chooseLocationButton: {
+        zIndex: 1,
         width: '90%',
         left: Layout.window.width * 0.1 / 2,
         position: 'absolute',
         bottom: 0,
         backgroundColor: Colors.tintColor,
+        height: 50,
+        borderRadius: 10,
+        alignItems: "center",
+        justifyContent: "center",
+        marginVertical: 10,
+    },
+    loading: {
+        zIndex: 0,
+        width: '90%',
+        left: Layout.window.width * 0.1 / 2,
+        position: 'absolute',
+        bottom: 0,
+        color: Colors.tintColor,
         height: 50,
         borderRadius: 10,
         alignItems: "center",
@@ -455,5 +477,9 @@ const styles = StyleSheet.create({
         textAlignVertical: 'center',
         height: 20,
         marginVertical: 5,
-    }
+    },
+    disabledButton: {
+        opacity: 0
+    },
+    
 })
