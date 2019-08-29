@@ -130,7 +130,7 @@ export default class LoginScreen extends React.Component {
           <View style={[styles.inputContainer, styles.emailInput]}>
             <Ionicons name="ios-person" color={"#C4C4C9"} size={25} />
             <TextInput
-              placeholder={"ელ. ფოსტა"}
+              placeholder={"E-mail"}
               textContentType="emailAddress"
               value={this.form.EMAIL}
               style={styles.input}
@@ -140,7 +140,7 @@ export default class LoginScreen extends React.Component {
           <View style={[styles.inputContainer, styles.passwordInput]}>
             <Ionicons name="ios-lock" color={"#C4C4C9"} size={25} />
             <TextInput
-              placeholder={"პაროლი"}
+              placeholder={"Password"}
               secureTextEntry={this.secureTextEntry}
               textContentType="password"
               value={this.form.PASSWORD}
@@ -158,11 +158,11 @@ export default class LoginScreen extends React.Component {
           onPress={() => this.login()}
           disabled={!this.state.valid}>
           <Text style={[styles.buttonText, styles.enabledButtonText]}>
-            შესვლა
+            Login
           </Text>
         </TouchableOpacity>
         <Text style={styles.forgotPassword}>
-          დაგავიწყდა პაროლი?
+          Forgot your password?
         </Text>
       </AnimatedKeyboardAvoidingView>
 
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     height: '100%',
     width: '100%',
-    fontFamily: 'geocaps'
+    fontFamily: 'lowercase',
   },
   emailInput: {
     borderBottomLeftRadius: 0,
@@ -274,7 +274,8 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: 18,
-    fontFamily: 'geocaps'
+    fontFamily: 'lowercase',
+    textTransform: 'uppercase'
   },
   enabledButtonText: {
     color: "#FFFFFF"
@@ -284,7 +285,8 @@ const styles = StyleSheet.create({
   },
   forgotPassword: {
     color: "#C4C4C9",
-    fontFamily: 'geocaps'
+    fontFamily: 'lowercase',
+    textTransform: 'uppercase'
   }
 
 

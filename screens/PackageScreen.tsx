@@ -50,7 +50,7 @@ export default class PackageScreen extends React.Component {
 
     startChooseLocation() {
         PackageScreen.navigationOptions = {
-            title: 'გზავნილი',
+            title: 'Parcel',
         };
 
         this.setState({
@@ -199,7 +199,7 @@ export default class PackageScreen extends React.Component {
                     disabled={this.state.disabledButton}
                     style={[styles.chooseLocationButton, this.state.disabledButton ? styles.disabledButton : null]}
                     onPress={this.chooseLocation.bind(this)}>
-                    <Text style={styles.chooseLocationButtonText}>აქ</Text>
+                    <Text style={styles.chooseLocationButtonText}>Here</Text>
                 </TouchableOpacity>
                 <ActivityIndicator size={40} color={Colors.tintColor} style={styles.loading} />
 
@@ -259,10 +259,10 @@ export default class PackageScreen extends React.Component {
                                             <View style={styles.detailColumns}>
                                                 <View style={[styles.column, styles.labelColumn]}>
                                                     <View style={styles.row}>
-                                                        <Text style={styles.detailLabel}>დავალიანება:</Text>
+                                                        <Text style={styles.detailLabel}>Credit:</Text>
                                                     </View>
                                                     <View style={styles.row}>
-                                                        <Text style={styles.detailLabel}>სტატუსი:</Text>
+                                                        <Text style={styles.detailLabel}>Status:</Text>
                                                     </View>
                                                     <View style={styles.row}>
                                                         <Text style={styles.detailLabel}>TRACKING #:</Text>
@@ -297,8 +297,8 @@ export default class PackageScreen extends React.Component {
                                                 onPress={() => this.startChooseLocation()}
                                             >
                                                 <Text style={[styles.buttonText]}>
-                                                    მომიტანე
-                                            </Text>
+                                                    Start Delivery 
+                                                </Text>
                                             </TouchableOpacity>
                                         </View>
                                     )
@@ -377,10 +377,12 @@ const styles = StyleSheet.create({
     },
     detailLabel: {
         color: 'darkgray',
-        fontFamily: 'geocaps'
+        fontFamily: 'lowercase',
+        textTransform: 'uppercase'
     },
     detailText: {
-        fontFamily: 'geocaps'
+        fontFamily: 'lowercase',
+        textTransform: 'uppercase'
     },
     positiveBalance: {
         color: 'green'
@@ -405,7 +407,8 @@ const styles = StyleSheet.create({
     buttonText: {
         color: "white",
         fontSize: 18,
-        fontFamily: 'geocaps'
+        fontFamily: 'lowercase',
+        textTransform: 'uppercase'
     },
     centerMarker: {
         position: 'absolute',
@@ -446,7 +449,8 @@ const styles = StyleSheet.create({
     chooseLocationButtonText: {
         color: "white",
         fontSize: 18,
-        fontFamily: 'geocaps'
+        fontFamily: 'lowercase',
+        textTransform: 'uppercase'
     },
     locationInput: {
         left: Layout.window.width * 0.1 / 2,

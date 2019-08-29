@@ -23,20 +23,22 @@ const drawerNavigationOptions = ({ navigation }) => ({
   },
   headerStyle: {
     height: 50,
-    fontFamily: "geocaps"
+    fontFamily: "lowercase",
+    textTransform: 'uppercase'
   },
   headerTitleStyle: {
-    fontFamily: "geocaps",
+    fontFamily: "lowercase",
+    textTransform: 'uppercase',
     fontWeight: "normal"
   },
 })
 
 PackageListScreen.navigationOptions = {
-  title: 'აქტიური გზავნილები',
+  title: 'Active Parcels',
 };
 
 PackageScreen.navigationOptions = {
-  title: 'გზავნილი',
+  title: 'Parcel',
 };
 
 AllLocationsScreen.navigationOptions = {

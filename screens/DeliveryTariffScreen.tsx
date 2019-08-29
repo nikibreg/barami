@@ -110,6 +110,7 @@ const styles = StyleSheet.create({
         textAlignVertical: 'center',
         textAlign: 'center',
         color: 'white',
+        fontFamily: 'lowercase'
     },
     smallHeaderText: {
         fontSize: 18,

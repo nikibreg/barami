@@ -79,22 +79,22 @@ export default class SideMenu extends React.Component {
     }
     menuItems = [
         {
-            label: 'გზავნილები',
+            label: 'Parcels',
             action: () => { this.props.navigation.navigate('PackageListScreen') },
             icon: 'ios-airplane'
         },
         {
-            label: 'შეკვეთები',
+            label: 'Transactions',
             action: () => { this.props.navigation.navigate('OrderListScreen') },
             icon: 'ios-card'
         },
         {
-            label: 'რუკა',
+            label: 'Map',
             action: () => { this.props.navigation.navigate('AllLocationsScreen') },
             icon: 'ios-map'
         },
         {
-            label: 'გასვლა',
+            label: 'Logout',
             action: () => { this.logout() },
             icon: 'ios-exit'
         }
@@ -180,7 +180,8 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         // fontWeight: 'bold',
         fontSize: 15,
-        fontFamily: 'geocaps'
+        fontFamily: 'lowercase',
+        textTransform: 'uppercase'
     },
     buttonIcon: {
         color: Colors.tintColor,
