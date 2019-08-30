@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AsyncStorage, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { BalanceRows, rateKeys } from "../constants/API";
 import Layout from '../constants/Layout';
+import Colors from '../constants/Colors';
 
 export default function DeliveryTariffScreen(props) {
     const [balances, setBalances] = useState();
@@ -31,7 +32,6 @@ export default function DeliveryTariffScreen(props) {
             body
         })
             .then(async (r) => {
-                console.log('ordered!')
                 props.navigation.navigate("PackageListScreen")
             })
 
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     },
     headerView: {
         flex: 1,
-        backgroundColor: '#3B3D5B'
+        backgroundColor: Colors.darkTint
     },
     headerText: {
         flex: 1,

@@ -41,7 +41,8 @@ export const getPackages = async () => {
         body,
         method: "post"
     })
-        .then(r => r.json())
+        .then(r=>r.json())
+        .then(json => isTrue(json.error) ? [] : json.PACKAGES)
     return r
 }
 

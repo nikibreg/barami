@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { ActivityIndicator, ListView, StyleSheet, Text, TouchableOpacity, View, RefreshControl } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View, RefreshControl } from 'react-native';
 import { token, hasNegativeBalance, getPackages } from '../constants/API';
 import Colors from '../constants/Colors';
 import Package from '../types/Package';
@@ -23,15 +23,9 @@ export default class PackageListScreen extends React.Component {
     componentDidMount() {
         return this.getPackages()
             .then(responseJson => {
-                let ds = new ListView.DataSource({
-                    rowHasChanged: (r1, r2) => r1 !== r2,
-                });
-                if (Array.isArray(responseJson)) {
-                    responseJson.sort((a, b) => new Date(b.last_edit) - new Date(a.last_edit))
-                }
                 this.setState({
                     isLoading: false,
-                    dataSource: ds.cloneWithRows(responseJson),
+                    dataSource: responseJson,
                 });
             })
             .catch(error => {
@@ -40,10 +34,14 @@ export default class PackageListScreen extends React.Component {
     }
 
     goToDetails(pkg: Package) {
-        console.log(pkg)
         this.props.navigation.navigate("PackageScreen", {
             pkg
         })
+    }
+
+    pkgVisual(pkg: Package) {
+        const type: 'car' | 'cargo' = pkg.cargo_type === 'vehicle' ? "car" : "cargo";
+        return type
     }
 
     render() {
@@ -56,45 +54,51 @@ export default class PackageListScreen extends React.Component {
         } else {
             return (
                 <View style={styles.MainContainer}>
-                    <ListView
+                    <FlatList
                         refreshControl={
                             <RefreshControl
-                                //refresh control used for the Pull to Refresh
-                                refreshing={this.state.refreshing}
-                                onRefresh={this.getPackages.bind(this)}
+                            //refresh control used for the Pull to Refresh
+                            refreshing={this.state.refreshing}
+                            onRefresh={this.getPackages.bind(this)}
                             />
                         }
-                        dataSource={this.state.dataSource}
-                        renderRow={(pkg: Package) => (
-                            <TouchableOpacity
-                                activeOpacity={0.6}
-                                onPress={() => this.goToDetails(pkg)}
-                                style={styles.listItem}>
-                                <View style={styles.statusView}>
-                                    <View style={[styles.statusIconContainer, styles.center]}>
-                                        <Ionicons style={styles.statusIcon} name="ios-barcode" />
+                        data={this.state.dataSource}
+                        maxToRenderPerBatch={10}
+                        renderItem={({ item, index }) => {
+                            const pkg = item as Package;
+                            return (
+                                <TouchableOpacity
+                                    key={index}
+                                    activeOpacity={0.6}
+                                    onPress={() => this.goToDetails(pkg)}
+                                    style={styles.listItem}>
+                                    <View style={styles.statusView}>
+                                        <View style={[styles.statusIconContainer, this.pkgVisual(pkg) === 'car' ? styles.CarStatusIcon : styles.CargoStatusIcon, styles.center]}>
+                                            <Ionicons style={styles.statusIcon}
+                                                name={this.pkgVisual(pkg) === 'car' ? "ios-car" : 'ios-cube'} />
+                                        </View>
+                                        <Text style={styles.statusText}>{pkg.STATUS}</Text>
                                     </View>
-                                    <Text style={styles.statusText}>{pkg.STATUS}</Text>
-                                </View>
-                                <View style={{ flex: 1 }}>
-                                    <Text style={styles.textViewContainerHeading}>
-                                        {pkg.trackingnumber}
-                                    </Text>
-                                    <View style={{ display: "flex", flexDirection: "row" }}>
-                                        <Text style={styles.locationText}>{pkg.LOCATION}</Text>
+                                    <View style={{ flex: 1 }}>
+                                        <Text style={styles.textViewContainerHeading}>
+                                            {pkg.trackingnumber}
+                                        </Text>
+                                        <View style={{ display: "flex", flexDirection: "row" }}>
+                                            <Text style={styles.locationText}>{pkg.LOCATION}</Text>
+                                        </View>
+                                        <Text style={hasNegativeBalance(pkg)
+                                            ? styles.negativeBalanceText
+                                            : styles.positiveBalanceText
+                                        }>
+                                            {pkg.tracking_balance}
+                                        </Text>
                                     </View>
-                                    <Text style={hasNegativeBalance(pkg)
-                                        ? styles.negativeBalanceText
-                                        : styles.positiveBalanceText
-                                    }>
-                                        {pkg.tracking_balance}
-                                    </Text>
-                                </View>
-                                <View style={[styles.center, { width: 50 }]}>
-                                    <Ionicons size={30} color="#C6CCD1" name="ios-arrow-forward" />
-                                </View>
-                            </TouchableOpacity>
-                        )}
+                                    <View style={[styles.center, { width: 50 }]}>
+                                        <Ionicons size={30} color="#C6CCD1" name="ios-arrow-forward" />
+                                    </View>
+                                </TouchableOpacity>
+                            )
+                        }}
                     />
                 </View>
             );
@@ -166,8 +170,13 @@ const styles = StyleSheet.create({
     statusIconContainer: {
         height: 50,
         width: 50,
-        backgroundColor: Colors.tintColor,
         borderRadius: 50,
+    },
+    CargoStatusIcon: {
+        backgroundColor: Colors.tintColor,
+    },
+    CarStatusIcon: {
+        backgroundColor: Colors.darkTint
     },
     statusIcon: {
         color: "white",

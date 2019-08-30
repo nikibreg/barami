@@ -10,7 +10,6 @@ const deltas = {
 export default function PackageScreenMap(props) {
     const { marker, onRegionChangeComplete, initialRegion, selectedPrediction, onRegionChange } = props
     const hasMarker = (marker.latitude && marker.longitude)
-    console.log('initialRegion', initialRegion)
     return (
         <View style={styles.container}>
             <View style={styles.mapView}>

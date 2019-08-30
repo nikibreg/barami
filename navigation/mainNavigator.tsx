@@ -1,25 +1,39 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Platform } from 'react-native';
-import { createStackNavigator } from 'react-navigation';
+import { Platform, Image, TouchableOpacity } from 'react-native';
+import { createStackNavigator, NavigationActions } from 'react-navigation';
+import { createDrawerNavigator, DrawerActions } from 'react-navigation-drawer';
 import SideMenu from '../components/SideMenu';
+import AllLocationsScreen from '../screens/AllLocationsScreen';
 import AuthLoadingScreen from '../screens/AuthLoadingScreen';
+import DeliveryTariffScreen from '../screens/DeliveryTariffScreen';
 import LoginScreen from '../screens/LoginScreen';
+import OrderListScreen from '../screens/OrderListScreen';
 import PackageListScreen from '../screens/PackageListScreen';
 import PackageScreen from '../screens/PackageScreen';
-import AllLocationsScreen from '../screens/AllLocationsScreen';
-import DeliveryTariffScreen from '../screens/DeliveryTariffScreen'
-import OrderListScreen from '../screens/OrderListScreen'
-import { createDrawerNavigator, DrawerActions } from 'react-navigation-drawer';
 const config = Platform.select({
   web: { headerMode: 'screen' },
   default: {},
 });
 
 const drawerNavigationOptions = ({ navigation }) => ({
-  headerLeft: (<Ionicons onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())} name={"ios-menu"} size={30} />),
+  headerLeft: ((a) => {
+    const mainScreens = ["AllLocationsScreen", "PackageListScreen", "OrderListScreen"]
+    const { routeName } = a.scene.route
+
+    if (mainScreens.includes(routeName)) {
+      return (
+        <TouchableOpacity style={{height: 30, width: 30}} onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}>
+          <Image source={require('../assets/images/menu-icon.png')} width={30} height={30} />
+        </TouchableOpacity>
+      )
+    } else {
+      return <Ionicons size={30} onPress={() => navigation.goBack()} name="ios-arrow-back" />
+    }
+
+  }),
   headerLeftContainerStyle: {
-    paddingHorizontal: 25
+    paddingHorizontal: 20
   },
   headerStyle: {
     height: 50,

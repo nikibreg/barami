@@ -38,7 +38,6 @@ export default class LoginScreen extends React.Component {
       .then(r => r.json());
 
     if (!isTrue(r.error as any)) {
-      console.log(r)
       this.saveUser(r, () => {
         const resetAction = StackActions.reset({
           index: 0,
@@ -60,7 +59,6 @@ export default class LoginScreen extends React.Component {
       this.setState({ valid: true })
     } else {
       this.setState({ valid: false })
-      console.log(Object.values(this.form))
     }
 
   }
@@ -72,7 +70,6 @@ export default class LoginScreen extends React.Component {
   }
 
   handleError() {
-    console.log("error")
     this.onChangeText("PASSWORD", "")
     this.errorAnimation(this.animatedValues.translateX, true);
     this.errorAnimation(this.animatedValues.borderColor, false);

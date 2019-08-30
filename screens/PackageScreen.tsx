@@ -58,6 +58,7 @@ export default class PackageScreen extends React.Component {
             isChoosing: true
         })
     }
+
     onRegionChangeCompleteDebounced
     onRegionChangeComplete(region) {
         const { latitude, longitude } = this.state.markerLocation
@@ -85,7 +86,6 @@ export default class PackageScreen extends React.Component {
         const body = new FormData();
         body.append('TOKEN', TOKEN)
         body.append('ID', ID)
-        console.log('got rates!')
         return fetch(endpoint, {
             method: 'POST',
             body
@@ -172,6 +172,7 @@ export default class PackageScreen extends React.Component {
     }
 
     renderIsChoosing() {
+
         const predictions = this.state.predictions.map((prediction, i) => (
             <Text key={i}
                 style={styles.predictionText}
@@ -180,38 +181,113 @@ export default class PackageScreen extends React.Component {
                 {prediction}
             </Text>
         ))
-        return (
-            <View
-                style={styles.isChoosingView}
-            >
-                <TextInput
-                    placeholder="Where..."
-                    value={this.state.locationInputValue}
-                    style={styles.locationInput}
-                    onChangeText={this.onLocInputChange.bind(this)}
-                >
-                </TextInput>
-                <View style={styles.predictionsView}>
-                    {predictions}
-                </View>
+
+        const elements = [
+            (
                 <Image
+                    key={0}
                     style={styles.centerMarker}
                     source={require('../assets/images/marker.png')}
                 />
+            ), (
                 <TouchableOpacity
+                    key={1}
                     disabled={this.state.disabledButton}
                     style={[styles.chooseLocationButton, this.state.disabledButton ? styles.disabledButton : null]}
                     onPress={this.chooseLocation.bind(this)}>
                     <Text style={styles.chooseLocationButtonText}>Here</Text>
                 </TouchableOpacity>
-                <ActivityIndicator size="large" color={Colors.tintColor} style={styles.loading} />
+            ), (
+                <TextInput
+                    key={2}
+                    placeholder="Where..."
+                    value={this.state.locationInputValue}
+                    style={styles.locationInput}
+                    onChangeText={this.onLocInputChange.bind(this)}
+                />
+            ), (
+                <View key={3}
+                style={styles.predictionsView}>
+                    {predictions}
+                </View>
+            ), (
+                <ActivityIndicator key={4} size="large" color={Colors.tintColor} style={styles.loading} />
+            )
+        ]
+        return elements
+    }
 
+    renderInfo(pkg) {
+        return (
+            <View style={styles.overlayContainer}>
+                <ImageBackground
+                    style={styles.imageBackground}
+                    imageStyle={styles.image}
+                    source={require('../assets/images/login-background.jpg')}
+                >
+                    <Text style={styles.locationText}>{pkg.LOCATION}</Text>
+
+                </ImageBackground>
+
+                <View style={styles.detailColumns}>
+                    <View style={[styles.column, styles.labelColumn]}>
+                        <View style={styles.row}>
+                            <Text style={styles.detailLabel}>Credit:</Text>
+                        </View>
+                        <View style={styles.row}>
+                            <Text style={styles.detailLabel}>Status:</Text>
+                        </View>
+                        <View style={styles.row}>
+                            <Text style={styles.detailLabel}>TRACKING #:</Text>
+                        </View>
+
+                    </View>
+
+                    <View style={[styles.column, styles.detailColumn]}>
+                        <View style={styles.row}>
+                            <Text style={[styles.detailText,
+                            hasNegativeBalance(pkg)
+                                ? styles.negativeBalance
+                                : styles.positiveBalance]}>
+                                {pkg.tracking_balance}
+                            </Text>
+                        </View>
+                        <View style={styles.row}>
+                            <Text style={styles.detailText}>
+                                {pkg.STATUS}
+                            </Text>
+                        </View>
+                        <View style={styles.row}>
+                            <Text style={styles.detailText}>
+                                {pkg.trackingnumber}
+                            </Text>
+                        </View>
+                    </View>
+                </View>
+
+                {
+                    pkg.GET_BUTTON ? this.renderButton() : null
+                }
             </View>
         )
     }
+
     onRegionChangeDebounced
     onRegionChange() {
         this.setState({ disabledButton: true })
+    }
+
+    renderButton() {
+        return (
+            <TouchableOpacity
+                style={[styles.button]}
+                onPress={() => this.startChooseLocation()}
+            >
+                <Text style={[styles.buttonText]}>
+                    Start Delivery
+                 </Text>
+            </TouchableOpacity>
+        )
     }
 
     render() {
@@ -224,26 +300,17 @@ export default class PackageScreen extends React.Component {
         }
 
         let initialRegion;
-        
-        if(!this.state.showMap){
-            if(marker.latitude && marker.longitude){
-                this.setState({showMap: true, initialRegion: marker})
+
+        if (!this.state.showMap) {
+            if (marker.latitude && marker.longitude) {
+                this.setState({ showMap: true, initialRegion: marker })
             } else {
-                window.navigator.geolocation.getCurrentPosition(position=>{
-                    this.setState({showMap: true, initialRegion: position.coords})
+                window.navigator.geolocation.getCurrentPosition(position => {
+                    this.setState({ showMap: true, initialRegion: position.coords })
                 })
             }
         }
 
-
-        const predictions = this.state.predictions.map((prediction, i) => (
-            <Text key={i}
-                style={styles.predictionText}
-                onPress={() =>
-                    this.selectPrediction(prediction)}>
-                {prediction}
-            </Text>
-        ))
         return (
             <View style={styles.container}>
                 {
@@ -259,121 +326,23 @@ export default class PackageScreen extends React.Component {
                             >
                                 {
                                     this.state.isChoosing
-                                    &&
-                                    (
-                                        <TextInput
-                                            placeholder="Where..."
-                                            value={this.state.locationInputValue}
-                                            style={styles.locationInput}
-                                            onChangeText={this.onLocInputChange.bind(this)}
-                                        />
-                                    )
+                                        ?
+                                        this.renderIsChoosing()
+                                        :
+                                        null
                                 }
-                                {
-                                    this.state.isChoosing
-                                    &&
-                                    (
-                                        <View style={styles.predictionsView}>
-                                            {predictions}
-                                        </View>
-                                    )
-                                }
-                                {
-                                    this.state.isChoosing
-                                    &&
-                                    (
-                                        // this.renderIsChoosing()
-                                        <Image
-                                            style={styles.centerMarker}
-                                            source={require('../assets/images/marker.png')}
-                                        />
-                                    )
-                                }
-                                {
-                                    this.state.isChoosing
-
-                                    &&
-                                    (
-                                        <TouchableOpacity
-                                            disabled={this.state.disabledButton}
-                                            style={[styles.chooseLocationButton, this.state.disabledButton ? styles.disabledButton : null]}
-                                            onPress={this.chooseLocation.bind(this)}>
-                                            <Text style={styles.chooseLocationButtonText}>Here</Text>
-                                        </TouchableOpacity>
-                                    )
-                                }
-                                {
-                                    this.state.isChoosing
-                                    &&
-                                    <ActivityIndicator size="large" color={Colors.tintColor} style={styles.loading} />
-                                }
-
                                 {
                                     !this.state.isChoosing
                                     &&
                                     (
-                                        <View style={styles.overlayContainer}>
-                                            <ImageBackground
-                                                style={styles.imageBackground}
-                                                imageStyle={styles.image}
-                                                source={require('../assets/images/login-background.jpg')}
-                                            >
-                                                <Text style={styles.locationText}>{pkg.LOCATION}</Text>
-
-                                            </ImageBackground>
-
-                                            <View style={styles.detailColumns}>
-                                                <View style={[styles.column, styles.labelColumn]}>
-                                                    <View style={styles.row}>
-                                                        <Text style={styles.detailLabel}>Credit:</Text>
-                                                    </View>
-                                                    <View style={styles.row}>
-                                                        <Text style={styles.detailLabel}>Status:</Text>
-                                                    </View>
-                                                    <View style={styles.row}>
-                                                        <Text style={styles.detailLabel}>TRACKING #:</Text>
-                                                    </View>
-
-                                                </View>
-
-                                                <View style={[styles.column, styles.detailColumn]}>
-                                                    <View style={styles.row}>
-                                                        <Text style={[styles.detailText,
-                                                        hasNegativeBalance(pkg)
-                                                            ? styles.negativeBalance
-                                                            : styles.positiveBalance]}>
-                                                            {pkg.tracking_balance}
-                                                        </Text>
-                                                    </View>
-                                                    <View style={styles.row}>
-                                                        <Text style={styles.detailText}>
-                                                            {pkg.STATUS}
-                                                        </Text>
-                                                    </View>
-                                                    <View style={styles.row}>
-                                                        <Text style={styles.detailText}>
-                                                            {pkg.trackingnumber}
-                                                        </Text>
-                                                    </View>
-                                                </View>
-                                            </View>
-
-                                            <TouchableOpacity
-                                                style={[styles.button]}
-                                                onPress={() => this.startChooseLocation()}
-                                            >
-                                                <Text style={[styles.buttonText]}>
-                                                    Start Delivery
-                                                </Text>
-                                            </TouchableOpacity>
-                                        </View>
+                                     this.renderInfo(pkg)
                                     )
                                 }
 
                             </PackageScreenMap>
                         )
                         :
-                        null
+                        <ActivityIndicator style={{ flex: 1 }} />
                 }
 
             </View>
