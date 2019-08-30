@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { Platform, StatusBar, StyleSheet, View } from 'react-native';
 import AppNavigator from './navigation/AppNavigator';
 import sendLocation from './constants/sendLocation';
+import NavigationService from './constants/NavigationService';
 
 export default function App(props) {
   const [isLoadingComplete, setLoadingComplete] = useState(false);
@@ -22,7 +23,11 @@ export default function App(props) {
       <View style={styles.container}>
         {Platform.OS === 'ios' && <StatusBar barStyle="dark-content" />}
         {Platform.OS === 'android' && <StatusBar barStyle="dark-content" />}
-        <AppNavigator />
+        <AppNavigator 
+          ref={navigatorRef => {
+              NavigationService.setTopLevelNavigator(navigatorRef);
+            }
+          } />
       </View>
     );
   }

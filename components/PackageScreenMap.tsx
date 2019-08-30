@@ -8,10 +8,9 @@ const deltas = {
 }
 
 export default function PackageScreenMap(props) {
-    const { marker, onRegionChangeComplete, region, selectedPrediction, onRegionChange } = props
-    // const initialRegion = marker ? marker : null
-    // const [region, setRegion] = useState(initialRegion);
+    const { marker, onRegionChangeComplete, initialRegion, selectedPrediction, onRegionChange } = props
     const hasMarker = (marker.latitude && marker.longitude)
+    console.log('initialRegion', initialRegion)
     return (
         <View style={styles.container}>
             <View style={styles.mapView}>
@@ -20,10 +19,7 @@ export default function PackageScreenMap(props) {
                         <MapView
                             key='5uxzw0c56bl368163'
                             style={styles.mapView}
-                            cacheEnabled
-                            loadingEnabled
                             showsUserLocation={true}
-                            followsUserLocation={true}
                             onRegionChange={onRegionChange}
                             onRegionChangeComplete={onRegionChangeComplete}
                             region={
@@ -32,7 +28,7 @@ export default function PackageScreenMap(props) {
                                     ...deltas
                                 }}
                             initialRegion={{
-                                ...region,
+                                ...initialRegion,
                                 ...deltas
                             }}
                         >

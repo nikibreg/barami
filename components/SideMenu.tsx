@@ -2,10 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { AsyncStorage, StyleSheet, Text, View } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { NavigationActions } from 'react-navigation';
-import { token, BalanceRows } from '../constants/API';
+import { BalanceRows, logout, resetNavigate, token } from '../constants/API';
 import Colors from '../constants/Colors';
-import balances from '../types/Balances';
 const getBalances = async () => {
     const endpoint = 'https://baramiwarehouse.com/UserApiController/balances';
     const body = new FormData();
@@ -60,23 +58,20 @@ export default class SideMenu extends React.Component {
 
     componentWillMount() {
         getBalances()
-        .then(balances=>{
-            AsyncStorage.setItem('balances', JSON.stringify(balances))
-        })
+            .then(balances => {
+                AsyncStorage.setItem('balances', JSON.stringify(balances))
+            })
     }
 
 
     navigate(routeName: string) {
-        const navigationAction = NavigationActions.navigate({
-            routeName
-        })
-        this.props.navigation.dispatch(navigationAction)
+        resetNavigate(routeName)
     }
+
     logout() {
-        AsyncStorage.removeItem('userInfo', () => {
-            this.navigate('Auth')
-        })
+        logout()
     }
+
     menuItems = [
         {
             label: 'Parcels',

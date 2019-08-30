@@ -1,6 +1,6 @@
-import { token } from "./API";
+import { token, isTrue, logout } from "./API";
 
-export default async function sendLocation() {
+export default async function sendLocation(props) {
     const TOKEN = await token();
     if (TOKEN) {
         window.navigator.geolocation.getCurrentPosition((position) => {
@@ -15,8 +15,14 @@ export default async function sendLocation() {
                     body,
                     method: 'post'
                 })
-                    .then(r => {
-                        // console.log(r)
+                    .then((r) => {
+                        r.json().then(json=>{
+                            if(json.error){
+                                if(isTrue(json.error)){
+                                    logout()
+                                }
+                            }
+                        })
                     })
             }
         }, (error) => {

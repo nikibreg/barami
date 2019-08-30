@@ -8,14 +8,15 @@ import Layout from "../constants/Layout";
 import Package from "../types/Package";
 export default class PackageScreen extends React.Component {
     state = {
-        showMap: true,
+        showMap: false,
         isChoosing: false,
         locationInputValue: '',
         markerLocation: {},
         predictions: [],
         selectedPrediction: null,
         REGION: null,
-        disabledButton: false
+        disabledButton: false,
+        initialRegion: null
     }
 
     constructor(props) {
@@ -77,11 +78,13 @@ export default class PackageScreen extends React.Component {
             })
     }
 
-    async getRates() {
+    async getRates(pkg) {
         const endpoint = 'https://baramiwarehouse.com/UserApiController/getRates';
         const TOKEN = await token()
+        const { ID } = pkg
         const body = new FormData();
         body.append('TOKEN', TOKEN)
+        body.append('ID', ID)
         console.log('got rates!')
         return fetch(endpoint, {
             method: 'POST',
@@ -99,7 +102,7 @@ export default class PackageScreen extends React.Component {
         body.append('lat', this.state.markerLocation.latitude)
         body.append('long', this.state.markerLocation.longitude)
         body.append('REGION', this.state.REGION)
-        this.getRates()
+        this.getRates(this.props.navigation.getParam('pkg'))
             .then(async (rates) => {
                 this.props.navigation.navigate("DeliveryTariffScreen", {
                     body,
@@ -201,7 +204,7 @@ export default class PackageScreen extends React.Component {
                     onPress={this.chooseLocation.bind(this)}>
                     <Text style={styles.chooseLocationButtonText}>Here</Text>
                 </TouchableOpacity>
-                <ActivityIndicator size={40} color={Colors.tintColor} style={styles.loading} />
+                <ActivityIndicator size="large" color={Colors.tintColor} style={styles.loading} />
 
             </View>
         )
@@ -219,9 +222,28 @@ export default class PackageScreen extends React.Component {
             longitude: +pkg.LONG,
             title: pkg.LOCATION
         }
-        const region = (marker.latitude && marker.longitude)
-            ? marker
-            : this.state.markerLocation;
+
+        let initialRegion;
+        
+        if(!this.state.showMap){
+            if(marker.latitude && marker.longitude){
+                this.setState({showMap: true, initialRegion: marker})
+            } else {
+                window.navigator.geolocation.getCurrentPosition(position=>{
+                    this.setState({showMap: true, initialRegion: position.coords})
+                })
+            }
+        }
+
+
+        const predictions = this.state.predictions.map((prediction, i) => (
+            <Text key={i}
+                style={styles.predictionText}
+                onPress={() =>
+                    this.selectPrediction(prediction)}>
+                {prediction}
+            </Text>
+        ))
         return (
             <View style={styles.container}>
                 {
@@ -229,7 +251,7 @@ export default class PackageScreen extends React.Component {
                         ?
                         (
                             <PackageScreenMap
-                                region={region}
+                                initialRegion={this.state.initialRegion}
                                 marker={marker}
                                 selectedPrediction={this.state.selectedPrediction}
                                 onRegionChange={this.onRegionChangeDebounced.bind(this)}
@@ -239,9 +261,53 @@ export default class PackageScreen extends React.Component {
                                     this.state.isChoosing
                                     &&
                                     (
-                                        this.renderIsChoosing()
+                                        <TextInput
+                                            placeholder="Where..."
+                                            value={this.state.locationInputValue}
+                                            style={styles.locationInput}
+                                            onChangeText={this.onLocInputChange.bind(this)}
+                                        />
                                     )
                                 }
+                                {
+                                    this.state.isChoosing
+                                    &&
+                                    (
+                                        <View style={styles.predictionsView}>
+                                            {predictions}
+                                        </View>
+                                    )
+                                }
+                                {
+                                    this.state.isChoosing
+                                    &&
+                                    (
+                                        // this.renderIsChoosing()
+                                        <Image
+                                            style={styles.centerMarker}
+                                            source={require('../assets/images/marker.png')}
+                                        />
+                                    )
+                                }
+                                {
+                                    this.state.isChoosing
+
+                                    &&
+                                    (
+                                        <TouchableOpacity
+                                            disabled={this.state.disabledButton}
+                                            style={[styles.chooseLocationButton, this.state.disabledButton ? styles.disabledButton : null]}
+                                            onPress={this.chooseLocation.bind(this)}>
+                                            <Text style={styles.chooseLocationButtonText}>Here</Text>
+                                        </TouchableOpacity>
+                                    )
+                                }
+                                {
+                                    this.state.isChoosing
+                                    &&
+                                    <ActivityIndicator size="large" color={Colors.tintColor} style={styles.loading} />
+                                }
+
                                 {
                                     !this.state.isChoosing
                                     &&
@@ -297,7 +363,7 @@ export default class PackageScreen extends React.Component {
                                                 onPress={() => this.startChooseLocation()}
                                             >
                                                 <Text style={[styles.buttonText]}>
-                                                    Start Delivery 
+                                                    Start Delivery
                                                 </Text>
                                             </TouchableOpacity>
                                         </View>
@@ -390,11 +456,9 @@ const styles = StyleSheet.create({
     negativeBalance: {
         color: 'red'
     },
-    isChoosingView: {
-        position: 'absolute',
-        height: '100%',
-        width: '100%'
-    },
+    // isChoosingView: {
+    //     flex: 1
+    // },
     button: {
         marginHorizontal: 10,
         marginVertical: 10,
@@ -488,5 +552,5 @@ const styles = StyleSheet.create({
     disabledButton: {
         opacity: 0
     },
-    
+
 })
