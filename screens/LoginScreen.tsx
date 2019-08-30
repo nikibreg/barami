@@ -6,6 +6,7 @@ import { isTrue } from "../constants/API";
 import colors from "../constants/Colors";
 import layout from "../constants/Layout";
 import IApiResponse from '../types/AuthResponse';
+import NavigationService from '../constants/NavigationService';
 const AnimatedKeyboardAvoidingView = Animated.createAnimatedComponent(KeyboardAvoidingView);
 
 export default class LoginScreen extends React.Component {
@@ -39,13 +40,7 @@ export default class LoginScreen extends React.Component {
 
     if (!isTrue(r.error as any)) {
       this.saveUser(r, () => {
-        const resetAction = StackActions.reset({
-          index: 0,
-          actions: [
-            NavigationActions.navigate({ routeName: 'App' })
-          ]
-        })
-        this.props.navigation.dispatch(resetAction);
+        NavigationService.resetNavigate('App')
       })
     } else {
       this.handleError()

@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { StackActions, NavigationActions } from 'react-navigation';
 import { token } from '../constants/API';
+import NavigationService from '../constants/NavigationService';
 
 export default class AuthLoadingScreen extends React.Component {
   constructor(props) {
@@ -21,13 +22,7 @@ export default class AuthLoadingScreen extends React.Component {
 
     // This will switch to the App screen or Auth screen and this loading
     // screen will be unmounted and thrown away.
-    const resetAction = StackActions.reset({
-      index: 0,
-      actions: [
-        NavigationActions.navigate({ routeName: userToken ? 'App' : 'Auth' })
-      ]
-    })
-    this.props.navigation.dispatch(resetAction);
+    NavigationService.resetNavigate(userToken ? 'App' : 'Auth')
   };
 
   // Render any loading content that you like here

@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
         flex: 1
     },
     cover: {
-        backgroundColor: Colors.tintColor,
+        backgroundColor: Colors.darkTint,
         height: 160,
     },
     coverTextsContainer: {
@@ -156,6 +156,7 @@ const styles = StyleSheet.create({
         display: 'flex',
         flexDirection: 'row',
         justifyContent: 'space-evenly',
+        backgroundColor: Colors.tintColor,
         alignItems: 'center'
     },
     coverName: { color: 'white', fontSize: 30 },
