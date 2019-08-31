@@ -17,6 +17,7 @@ export default async function sendLocation(props) {
                 })
                     .then((r) => {
                         r.json().then(json=>{
+                            console.log('loc response:', json)
                             if(json.error){
                                 if(isTrue(json.error)){
                                     logout()

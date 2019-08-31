@@ -118,6 +118,7 @@ export default class PackageScreen extends React.Component {
         body.append('long', long)
         this.getRates(this.props.navigation.getParam('pkg'))
             .then(async (rates) => {
+                console.log(rates)
                 this.props.navigation.navigate("DeliveryTariffScreen", {
                     body,
                     ADDR,

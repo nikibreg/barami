@@ -4,9 +4,12 @@ import { BalanceRows, rateKeys } from "../constants/API";
 import Layout from '../constants/Layout';
 import Colors from '../constants/Colors';
 import Package from '../types/Package';
+import { Ionicons } from '@expo/vector-icons';
+import { TextInput } from 'react-native-gesture-handler';
 
 export default function DeliveryTariffScreen(props) {
     const [balances, setBalances] = useState();
+    const [note, setNote] = useState('')
     const ADDR: string = props.navigation.getParam('ADDR')
     const rates = props.navigation.getParam('rates');
     if (!balances) {
@@ -22,12 +25,14 @@ export default function DeliveryTariffScreen(props) {
     }
 
     const isEnough = (key) => {
-        const balance = balances[key]
-        return balance.amount >= rates[rateKeys[key]]
+        const balance = +balances[key].amount
+        const rate = +rates[rateKeys[key]]
+        return balance >= rate
     }
 
     const buy = async (balance) => {
         const body = props.navigation.getParam('body')
+        body.append('NOTE', note)
         const endpoint = 'https://baramiwarehouse.com/UserApiController/order';
         return fetch(endpoint, {
             method: "POST",
@@ -43,7 +48,9 @@ export default function DeliveryTariffScreen(props) {
         return (
             <View style={styles.buttonsView}>
                 {
-                    Object.keys(balances).map((key, i) => {
+                    Object.keys(balances)
+                    .filter(key => key != 'OCEAN')
+                    .map((key, i) => {
                         const balance = balances[key]
                         return (
                             <TouchableOpacity
@@ -90,6 +97,15 @@ export default function DeliveryTariffScreen(props) {
                 <Text style={[styles.headerText, styles.bigHeaderText]}>
                     $ {rates.RATE_USD}
                 </Text>
+                <View style={[styles.inputContainer]}>
+                    <Ionicons name="ios-paper" color={"#C4C4C9"} size={25} />
+                    <TextInput
+                        multiline={true}
+                        placeholder={"Add a note..."}
+                        style={styles.input}
+                        onChangeText={(note) => setNote(note)}
+                    ></TextInput>
+                </View>
                 <Text style={[styles.headerText, styles.smallHeaderText]}>
                     Choose your payment method:
                 </Text>
@@ -108,20 +124,22 @@ const styles = StyleSheet.create({
     },
     headerView: {
         flex: 1,
+        padding: 20,
         backgroundColor: Colors.darkTint
     },
     headerText: {
-        flex: 1,
         textAlignVertical: 'center',
         textAlign: 'center',
         color: 'white',
-        fontFamily: 'lowercase'
+        fontFamily: 'lowercase',
+        marginVertical: 5
     },
     smallHeaderText: {
         fontSize: 18,
         opacity: 0.75
     },
     bigHeaderText: {
+        flex: 1,
         fontSize: 60,
         fontWeight: 'bold'
     },
@@ -174,5 +192,21 @@ const styles = StyleSheet.create({
     },
     red: {
         color: 'red'
-    }
+    },
+    inputContainer: {
+        flex: 1,
+        backgroundColor: "#FFFFFF",
+        paddingHorizontal: 10,
+        borderRadius: 10,
+        borderTopLeftRadius: 10,
+        flexDirection: "row",
+        alignItems: "center",
+    },
+    input: {
+        fontSize: 18,
+        marginLeft: 10,
+        height: '100%',
+        width: '100%',
+        fontFamily: 'lowercase',
+    },
 })
