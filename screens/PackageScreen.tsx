@@ -2,7 +2,7 @@ import _ from 'lodash';
 import React from "react";
 import { BackHandler, Image, ImageBackground, StyleSheet, Text, TextInput, TouchableOpacity, View, AsyncStorage, ActivityIndicator } from "react-native";
 import PackageScreenMap from "../components/PackageScreenMap";
-import { hasNegativeBalance, token } from "../constants/API";
+import { hasNegativeBalance, token, isTrue } from "../constants/API";
 import Colors from "../constants/Colors";
 import Layout from "../constants/Layout";
 import Package from "../types/Package";
@@ -68,14 +68,19 @@ export default class PackageScreen extends React.Component {
         this.getAddressByLatLng(latitude, longitude)
             .then(addresses => {
                 const closestMatch = addresses.results[0].formatted_address;
-                const REGION = addresses.results[0].address_components.find(addr => addr.types.includes("sublocality_level_1")).long_name;
+                const REGION = addresses.results[0].address_components.find(addr => addr.types.includes("sublocality_level_1")).long_name || '';
+                const CITY = addresses.results[0].address_components.find(addr => addr.types.includes("administrative_area_level_1")).long_name || '';
+                const COUNTRY = addresses.results[0].address_components.find(addr => addr.types.includes("country")).long_name || '';
                 this.setState({
                     selectedPrediction: null,
                     locationInputValue: closestMatch,
                     predictions: [],
                     REGION,
+                    CITY,
+                    COUNTRY,
                     disabledButton: false
                 });
+                (this.state)
             })
     }
 
@@ -101,12 +106,16 @@ export default class PackageScreen extends React.Component {
         const lat = this.state.markerLocation.latitude
         const long = this.state.markerLocation.longitude
         const REGION = this.state.REGION
+        const CITY = this.state.CITY;
+        const COUNTRY = this.state.COUNTRY;
         body.append('TOKEN', TOKEN) 
         body.append('ID', ID)
-        body.append('ADDR', ADDR)
+        body.append('TO_ADDR', ADDR)
+        body.append('TO_REGION', REGION)
+        body.append('TO_CITY', CITY)
+        body.append('TO_COUNTRY', COUNTRY)
         body.append('lat', lat)
         body.append('long', long)
-        body.append('REGION', REGION)
         this.getRates(this.props.navigation.getParam('pkg'))
             .then(async (rates) => {
                 this.props.navigation.navigate("DeliveryTariffScreen", {
@@ -160,8 +169,12 @@ export default class PackageScreen extends React.Component {
         this.getLatLngByAddress(prediction)
             .then((json) => {
                 const { lat, lng } = json.results[0].geometry.location
-                const REGION = json.results[0].address_components.find(addr => addr.types.includes("sublocality_level_1")).long_name;
+                const REGION = json.results[0].address_components.find(addr => addr.types.includes("sublocality_level_1")).long_name || '';
+                const CITY = json.results[0].address_components.find(addr => addr.types.includes("administrative_area_level_1")).long_name || '';
+                const COUNTRY = json.results[0].address_components.find(addr => addr.types.includes("country")).long_name || '';
+
                 this.setState({
+                    
                     locationInputValue: prediction,
                     markerLocation: {
                         latitude: lat,
@@ -172,7 +185,9 @@ export default class PackageScreen extends React.Component {
                         longitude: lng
                     },
                     predictions: [],
-                    REGION
+                    REGION,
+                    CITY,
+                    COUNTRY
                 })
             })
     }
@@ -272,7 +287,7 @@ export default class PackageScreen extends React.Component {
                 </View>
 
                 {
-                    pkg.GET_BUTTON ? this.renderButton() : null
+                    isTrue(pkg.GET_BUTTON) ? this.renderButton() : null
                 }
             </View>
         )

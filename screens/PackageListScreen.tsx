@@ -21,7 +21,6 @@ export default class PackageListScreen extends React.Component {
                 return packages
             })
             .then(responseJson => {
-                console.log('responseJson', responseJson)
                 this.setState({
                     isLoading: false,
                     dataSource: responseJson,
@@ -41,8 +40,8 @@ export default class PackageListScreen extends React.Component {
         })
     }
 
-    pkgVisual(pkg: Package) {
-        const type: 'car' | 'cargo' = pkg.cargo_type === 'vehicle' ? "car" : "cargo";
+    pkgVisual(pkg: Package): 'car' | 'cargo' {
+        const type = pkg.cargo_type === 'vehicle' ? "car" : "cargo";
         return type
     }
 
