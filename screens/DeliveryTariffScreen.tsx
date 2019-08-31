@@ -3,9 +3,11 @@ import { AsyncStorage, StyleSheet, Text, TouchableOpacity, View } from "react-na
 import { BalanceRows, rateKeys } from "../constants/API";
 import Layout from '../constants/Layout';
 import Colors from '../constants/Colors';
+import Package from '../types/Package';
 
 export default function DeliveryTariffScreen(props) {
     const [balances, setBalances] = useState();
+    const ADDR: string = props.navigation.getParam('ADDR')
     const rates = props.navigation.getParam('rates');
     if (!balances) {
         AsyncStorage.getItem('balances')
@@ -80,6 +82,9 @@ export default function DeliveryTariffScreen(props) {
         <View style={styles.container}>
             <View style={styles.headerView}>
                 <Text style={[styles.headerText, styles.smallHeaderText]}>
+                    {ADDR}
+                </Text>
+                <Text style={[styles.headerText, styles.smallHeaderText]}>
                     Order:
                 </Text>
                 <Text style={[styles.headerText, styles.bigHeaderText]}>
@@ -114,14 +119,14 @@ const styles = StyleSheet.create({
     },
     smallHeaderText: {
         fontSize: 18,
-        opacity: 0.6
+        opacity: 0.75
     },
     bigHeaderText: {
         fontSize: 60,
         fontWeight: 'bold'
     },
     buttonsView: {
-        flex: 2
+        flex: 1
     },
     paymentMethodButton: {
         height: 60,

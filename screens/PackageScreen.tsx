@@ -96,16 +96,22 @@ export default class PackageScreen extends React.Component {
     async chooseLocation() {
         const body = new FormData();
         const TOKEN = await token()
-        body.append('TOKEN', TOKEN);
-        body.append('ID', this.props.navigation.getParam('pkg').ID)
-        body.append('ADDR', this.state.locationInputValue)
-        body.append('lat', this.state.markerLocation.latitude)
-        body.append('long', this.state.markerLocation.longitude)
-        body.append('REGION', this.state.REGION)
+        const ID = this.props.navigation.getParam('pkg').ID
+        const ADDR = this.state.locationInputValue
+        const lat = this.state.markerLocation.latitude
+        const long = this.state.markerLocation.longitude
+        const REGION = this.state.REGION
+        body.append('TOKEN', TOKEN) 
+        body.append('ID', ID)
+        body.append('ADDR', ADDR)
+        body.append('lat', lat)
+        body.append('long', long)
+        body.append('REGION', REGION)
         this.getRates(this.props.navigation.getParam('pkg'))
             .then(async (rates) => {
                 this.props.navigation.navigate("DeliveryTariffScreen", {
                     body,
+                    ADDR,
                     rates
                 })
             })

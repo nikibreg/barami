@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View, RefreshControl } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View, RefreshControl, ImageBackground } from 'react-native';
 import { token, hasNegativeBalance, getPackages } from '../constants/API';
 import Colors from '../constants/Colors';
 import Package from '../types/Package';
+import Layout from '../constants/Layout';
 export default class PackageListScreen extends React.Component {
     constructor(props) {
         super(props);
@@ -19,15 +20,16 @@ export default class PackageListScreen extends React.Component {
                 this.setState({ refreshing: false })
                 return packages
             })
-    }
-    componentDidMount() {
-        return this.getPackages()
             .then(responseJson => {
+                console.log('responseJson', responseJson)
                 this.setState({
                     isLoading: false,
                     dataSource: responseJson,
                 });
             })
+    }
+    componentDidMount() {
+        return this.getPackages()
             .catch(error => {
                 console.error(error);
             });
@@ -44,6 +46,22 @@ export default class PackageListScreen extends React.Component {
         return type
     }
 
+    renderEmptyList() {
+        return (
+
+            <ImageBackground
+                imageStyle={styles.emptyListImage}
+                style={styles.emptyListView}
+                source={require('../assets/images/no-messages.png')}
+            >
+                <Text style={styles.emptyListText}>
+                    No parcels
+                </Text>
+            </ImageBackground>
+        )
+
+    }
+
     render() {
         if (this.state.isLoading) {
             return (
@@ -57,11 +75,13 @@ export default class PackageListScreen extends React.Component {
                     <FlatList
                         refreshControl={
                             <RefreshControl
-                            //refresh control used for the Pull to Refresh
-                            refreshing={this.state.refreshing}
-                            onRefresh={this.getPackages.bind(this)}
+                                //refresh control used for the Pull to Refresh
+                                refreshing={this.state.refreshing}
+                                onRefresh={this.getPackages.bind(this)}
                             />
                         }
+                        
+                        ListEmptyComponent={this.renderEmptyList()}
                         data={this.state.dataSource}
                         maxToRenderPerBatch={10}
                         renderItem={({ item, index }) => {
@@ -181,5 +201,31 @@ const styles = StyleSheet.create({
     statusIcon: {
         color: "white",
         fontSize: 30
+    },
+    emptyListView: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginLeft: Layout.window.width / 4,
+        marginTop: Layout.window.width / 2,
+        display: 'flex',
+        opacity: 0.5,
+        width: Layout.window.width / 2,
+        height: Layout.window.width / 2 + 45,
+        
+    },
+    emptyListImage: {
+        backgroundColor: 'whitesmoke',
+        borderRadius: Layout.window.width / 2,
+        width: Layout.window.width / 2,
+        height: Layout.window.width / 2,
+    },
+    emptyListText: {
+        flex: 1,
+        fontSize: 15,
+        textAlign:'center',
+        textAlignVertical: 'bottom',
+        fontFamily: 'lowercase',
+        textTransform: 'uppercase',
     }
 });
