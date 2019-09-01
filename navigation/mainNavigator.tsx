@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Platform, Image, TouchableOpacity } from 'react-native';
-import { createStackNavigator, NavigationActions } from 'react-navigation';
+import { Image, Platform, TouchableOpacity } from 'react-native';
+import { createStackNavigator } from 'react-navigation';
 import { createDrawerNavigator, DrawerActions } from 'react-navigation-drawer';
 import SideMenu from '../components/SideMenu';
 import AllLocationsScreen from '../screens/AllLocationsScreen';
@@ -9,6 +9,7 @@ import AuthLoadingScreen from '../screens/AuthLoadingScreen';
 import DeliveryTariffScreen from '../screens/DeliveryTariffScreen';
 import LoginScreen from '../screens/LoginScreen';
 import OrderListScreen from '../screens/OrderListScreen';
+import OrderScreen from '../screens/OrderScreen';
 import PackageListScreen from '../screens/PackageListScreen';
 import PackageScreen from '../screens/PackageScreen';
 const config = Platform.select({
@@ -23,7 +24,7 @@ const drawerNavigationOptions = ({ navigation }) => ({
 
     if (mainScreens.includes(routeName)) {
       return (
-        <TouchableOpacity style={{height: 30, width: 30}} onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}>
+        <TouchableOpacity style={{ height: 30, width: 30 }} onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}>
           <Image source={require('../assets/images/menu-icon.png')} width={30} height={30} />
         </TouchableOpacity>
       )
@@ -63,11 +64,16 @@ OrderListScreen.navigationOptions = {
   title: 'My Orders',
 };
 
+OrderScreen.navigationOptions = {
+  title: 'Order',
+};
+
 const HomeStack = createStackNavigator(
   {
-    OrderListScreen,
     PackageListScreen,
     PackageScreen,
+    OrderListScreen,
+    OrderScreen,
     AllLocationsScreen,
     DeliveryTariffScreen,
   },

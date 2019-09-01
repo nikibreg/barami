@@ -16,8 +16,10 @@ export default class PackageScreen extends React.Component {
         selectedPrediction: null,
         REGION: null,
         disabledButton: false,
-        initialRegion: null
+        initialRegion: null,
+        buttonType: ''
     }
+    orders = []
 
     constructor(props) {
         super(props)
@@ -38,11 +40,32 @@ export default class PackageScreen extends React.Component {
         return false
     }
 
+    setButtonType() {
+        const pkg: Package = this.props.navigation.getParam('pkg')
+        let buttonType: 'active' | 'shipping';
+
+        AsyncStorage.getItem('ORDERS', (error, result) => {
+            if (result) {
+                const ORDERS = JSON.parse(result)
+                this.orders = ORDERS
+
+                if (ORDERS.map(order => order.TRACKING_ID).includes(pkg.ID)) {
+                    buttonType = 'shipping'
+                    this.setState({ buttonType })
+                } else if (isTrue(pkg.GET_BUTTON)) {
+                    buttonType = 'active'
+                    this.setState({ buttonType })
+                }
+            }
+        })
+    }
+
     componentWillMount() {
         window.navigator.geolocation.getCurrentPosition((position) => {
             this.setState({ markerLocation: position.coords })
         })
         BackHandler.addEventListener('hardwareBackPress', this.handleBackPress.bind(this))
+        this.setButtonType()
     }
 
     componentWillUnmount() {
@@ -108,7 +131,7 @@ export default class PackageScreen extends React.Component {
         const REGION = this.state.REGION
         const CITY = this.state.CITY;
         const COUNTRY = this.state.COUNTRY;
-        body.append('TOKEN', TOKEN) 
+        body.append('TOKEN', TOKEN)
         body.append('ID', ID)
         body.append('TO_ADDR', ADDR)
         body.append('TO_REGION', REGION)
@@ -175,7 +198,7 @@ export default class PackageScreen extends React.Component {
                 const COUNTRY = json.results[0].address_components.find(addr => addr.types.includes("country")).long_name || '';
 
                 this.setState({
-                    
+
                     locationInputValue: prediction,
                     markerLocation: {
                         latitude: lat,
@@ -229,7 +252,7 @@ export default class PackageScreen extends React.Component {
                 />
             ), (
                 <View key={3}
-                style={styles.predictionsView}>
+                    style={styles.predictionsView}>
                     {predictions}
                 </View>
             ), (
@@ -288,7 +311,7 @@ export default class PackageScreen extends React.Component {
                 </View>
 
                 {
-                    isTrue(pkg.GET_BUTTON) ? this.renderButton() : null
+                    this.renderButton()
                 }
             </View>
         )
@@ -299,16 +322,43 @@ export default class PackageScreen extends React.Component {
         this.setState({ disabledButton: true })
     }
 
+    goToOrder() {
+        const pkg: Package = this.props.navigation.getParam('pkg')
+        const pkgIndex = this.orders.map(order=>order.TRACKING_ID).findIndex(id=>id===pkg.ID) 
+        const order = this.orders[pkgIndex]
+        console.log(pkgIndex, this.orders, order, pkg)
+        this.props.navigation.navigate('OrderScreen', {
+            order
+        })
+    }
+
     renderButton() {
+        
         return (
-            <TouchableOpacity
-                style={[styles.button]}
-                onPress={() => this.startChooseLocation()}
-            >
-                <Text style={[styles.buttonText]}>
-                    Start Delivery
-                 </Text>
-            </TouchableOpacity>
+            this.state.buttonType
+                ?
+                <TouchableOpacity
+                    style={[styles.button]}
+                    onPress={
+                        this.state.buttonType === 'active'
+                        ?
+                        this.startChooseLocation.bind(this)
+                        :
+                        this.goToOrder.bind(this)
+                    }
+                >
+                    <Text style={[styles.buttonText]}>
+                        {
+                            this.state.buttonType === 'active'
+                                ?
+                                'Start Delivery'
+                                :
+                                'See Order Status'
+                        }
+                    </Text>
+                </TouchableOpacity>
+                :
+                null
         )
     }
 
@@ -357,7 +407,7 @@ export default class PackageScreen extends React.Component {
                                     !this.state.isChoosing
                                     &&
                                     (
-                                     this.renderInfo(pkg)
+                                        this.renderInfo(pkg)
                                     )
                                 }
 
