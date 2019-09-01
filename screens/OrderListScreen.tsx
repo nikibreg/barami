@@ -1,27 +1,207 @@
 import React from 'react';
-import { View, StyleSheet, ListView, ScrollView } from "react-native";
+import { AsyncStorage, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import Order from '../types/Order';
+import { Ionicons } from '@expo/vector-icons';
+import Colors from '../constants/Colors';
+import Layout from '../constants/Layout';
+export default class OrderListScreen extends React.Component {
+    state = {
+        orders: [],
+        refreshing: false
+    }
 
-export default function OrderListScreen(props){
-    return (
-        <ScrollView style={styles.container}>
-            <View style={styles.orderView}>
+    componentWillMount() {
+        this.getOrders()
+    }
 
-            </View>
-        </ScrollView>
-    )
+    setOrders(orders) {
+        this.setState({ orders })
+    }
+
+    toggleRefreshing() {
+        this.setState({
+            refreshing: !this.state.refreshing
+        })
+    }
+
+    getOrders() {
+        this.toggleRefreshing()
+        AsyncStorage.getItem('ORDERS', (error, result) => {
+            if (result) {
+                console.log(JSON.parse(result))
+                try {
+                    this.setOrders(JSON.parse(result))
+                } catch (error) {
+                    console.log(error)
+                }
+            }
+            this.toggleRefreshing()
+        })
+    }
+
+    goToOrder(order: Order) {
+        this.props.navigation.navigate('OrderScreen', {
+            order
+        })
+    }
+
+    renderOrders() {
+        return this.state.orders.map((order: Order, i) => {
+            return (
+                <TouchableOpacity
+                    key={i}
+                    activeOpacity={0.6}
+                    onPress={() => this.goToOrder(order)}
+                    style={styles.listItem}>
+                    <View style={styles.statusView}>
+                        <View style={[styles.statusIconContainer, styles.CargoStatusIcon, styles.center]}>
+                            <Ionicons style={styles.statusIcon}
+                                name={'ios-cube'} />
+                        </View>
+                        <Text style={styles.statusText}>{order.TO_CITY}</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                        <Text style={styles.textViewContainerHeading}>
+                            {order.STATUS}
+                        </Text>
+                        <View style={{ display: "flex", flexDirection: "row" }}>
+                            <Text style={styles.locationText}>
+                                {new Date(order.INIT_TIME).toLocaleDateString()}
+                            </Text>
+                        </View>
+                        <Text style={styles.positiveBalanceText}>
+                            {order.TO_ADDRESS}
+                        </Text>
+                    </View>
+                    <View style={[styles.center, { width: 50 }]}>
+                        <Ionicons size={30} color="#C6CCD1" name="ios-arrow-forward" />
+                    </View>
+                </TouchableOpacity>
+
+            )
+        })
+    }
+
+    render() {
+        return (
+            <ScrollView
+                refreshControl={
+                    <RefreshControl
+                        refreshing={this.state.refreshing}
+                        onRefresh={this.getOrders.bind(this)}
+                    />
+                }
+                style={styles.container} >
+                {
+                    this.renderOrders()
+                }
+            </ScrollView>
+        )
+    }
 }
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        
+
     },
-    orderView: {
-        borderColor: 'gray',
-        borderStyle: 'dashed',
-        borderWidth: 1,
-        minHeight: 50,
+    MainContainer: {
         flex: 1,
-        width: '100%',
+        // paddingTop: Platform.OS === 'ios' ? 20 : 30,
+        backgroundColor: '#ffffff',
+        padding: 5,
+        justifyContent: "center"
+    },
+    listItem: {
+        flex: 1,
+        flexDirection: 'row',
+        paddingTop: 16,
+        paddingBottom: 16,
+        marginHorizontal: 10,
+        paddingHorizontal: 15,
+        borderWidth: 0.1,
+        marginVertical: 10,
+        borderRadius: 10,
+        borderColor: "gray"
+    },
+    textViewContainerHeading: {
+        fontSize: 18,
+        color: '#000000',
+        fontWeight: 'bold',
+    },
+    locationText: {
+
+    },
+    statusText: {
+        textAlign: "center",
+        color: "#C6CCD1",
+        fontSize: 12
+    },
+    negativeBalanceText: {
+        color: "red"
+    },
+    positiveBalanceText: {
+        // color: "green"
+    },
+    seeMoreButton: {
+        display: "none",
+        backgroundColor: Colors.tintColor,
+        flex: null,
+        borderRadius: 10,
+        padding: 10
+    },
+    seeMoreButtonText: {
+        color: "white",
+        textAlignVertical: "center",
+        textAlign: "center",
+    },
+    center: {
+        alignItems: "center",
+        justifyContent: "center",
+        display: "flex"
+    },
+    statusView: {
+        marginRight: 15
+    },
+    statusIconContainer: {
+        height: 50,
+        width: 50,
+        borderRadius: 50,
+    },
+    CargoStatusIcon: {
+        backgroundColor: Colors.tintColor,
+    },
+    CarStatusIcon: {
+        backgroundColor: Colors.darkTint
+    },
+    statusIcon: {
+        color: "white",
+        fontSize: 30
+    },
+    emptyListView: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginLeft: Layout.window.width / 4,
+        marginTop: Layout.window.width / 2,
+        display: 'flex',
+        opacity: 0.5,
+        width: Layout.window.width / 2,
+        height: Layout.window.width / 2 + 45,
+
+    },
+    emptyListImage: {
+        backgroundColor: 'whitesmoke',
+        borderRadius: Layout.window.width / 2,
+        width: Layout.window.width / 2,
+        height: Layout.window.width / 2,
+    },
+    emptyListText: {
+        flex: 1,
+        fontSize: 15,
+        textAlign: 'center',
+        textAlignVertical: 'bottom',
+        fontFamily: 'lowercase',
+        textTransform: 'uppercase',
     }
 })

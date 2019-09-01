@@ -1,4 +1,5 @@
 import { token, isTrue, logout } from "./API";
+import { AsyncStorage } from "react-native";
 
 export default async function sendLocation(props) {
     const TOKEN = await token();
@@ -16,14 +17,18 @@ export default async function sendLocation(props) {
                     method: 'post'
                 })
                     .then((r) => {
-                        r.json().then(json=>{
-                            console.log('loc response:', json)
-                            if(json.error){
-                                if(isTrue(json.error)){
-                                    logout()
+                        r.json()
+                            .then(async (json) => {
+                                const { ORDERS } = json
+                                if (json.error) {
+                                    if (isTrue(json.error)) {
+                                        logout()
+                                    }
                                 }
-                            }
-                        })
+                                if (ORDERS) {
+                                    AsyncStorage.setItem('ORDERS', JSON.stringify(ORDERS));
+                                }
+                            })
                     })
             }
         }, (error) => {

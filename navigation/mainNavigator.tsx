@@ -65,10 +65,10 @@ OrderListScreen.navigationOptions = {
 
 const HomeStack = createStackNavigator(
   {
+    OrderListScreen,
     PackageListScreen,
     PackageScreen,
     AllLocationsScreen,
-    OrderListScreen,
     DeliveryTariffScreen,
   },
   {

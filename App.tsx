@@ -4,7 +4,7 @@ import * as Font from 'expo-font';
 import React, { useState } from 'react';
 import { Platform, StatusBar, StyleSheet, View } from 'react-native';
 import AppNavigator from './navigation/AppNavigator';
-import sendLocation from './constants/sendLocation';
+import sendLocation from './constants/sendLocationAndSaveOrders';
 import NavigationService from './constants/NavigationService';
 
 export default function App(props) {
