@@ -26,6 +26,7 @@ export default function OrderScreen(props) {
     const order: Order = props.navigation.getParam('order')
     const [initialRegion, setInitialRegion] = useState();
     const [polyline, setPolyline] = useState()
+    const [timerFn, setTimerFn] = useState();
     const fromMarker = {
         latitude: +order.FROM_LAT,
         longitude: +order.FROM_LONG,
@@ -61,12 +62,22 @@ export default function OrderScreen(props) {
         return markers
     }
 
-    const togglePolyline = async () => {
+    const togglePolyline = () => {
         if (polyline) {
+            if (timerFn) {
+                console.log('clear')
+                clearInterval(timerFn)
+                setTimerFn(null)
+            }
             setPolyline(null)
         } else {
-            const polyline = await getPolyline(initialRegion, toMarker)
-            setPolyline(polyline)
+            const turnOn = async () => {
+                const polyline = await getPolyline(initialRegion, toMarker)
+                setPolyline(polyline)
+                console.log('set')
+            }
+            turnOn()
+            setTimerFn(setInterval(turnOn, 10 * 1000))
         }
     }
 
@@ -109,15 +120,11 @@ export default function OrderScreen(props) {
                     <ActivityIndicator style={{ flex: 1 }} />
             }
             <TouchableOpacity
-                style={styles.chooseLocationButton}
+                style={styles.toggleButton}
                 onPress={togglePolyline}>
-                <Text style={styles.chooseLocationButtonText}>
+                <Text style={styles.toggleButtonText}>
                     {
-                        polyline
-                            ?
-                            'Hide directions'
-                            :
-                            'See directions'
+                        polyline ? 'Hide' : 'See' + ' directions'
                     }
                 </Text>
             </TouchableOpacity>
@@ -132,13 +139,13 @@ const styles = StyleSheet.create({
     mapView: {
         flex: 1
     },
-    chooseLocationButtonText: {
+    toggleButtonText: {
         color: "white",
         fontSize: 18,
         fontFamily: 'lowercase',
         textTransform: 'uppercase'
     },
-    chooseLocationButton: {
+    toggleButton: {
         zIndex: 1,
         width: '90%',
         left: Layout.window.width * 0.1 / 2,
