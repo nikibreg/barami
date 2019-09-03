@@ -74,12 +74,12 @@ export default class SideMenu extends React.Component {
 
     menuItems = [
         {
-            label: 'Parcels',
+            label: 'Packages',
             action: () => { this.props.navigation.navigate('PackageListScreen') },
             icon: 'ios-airplane'
         },
         {
-            label: 'Transactions',
+            label: 'Orders',
             action: () => { this.props.navigation.navigate('OrderListScreen') },
             icon: 'ios-card'
         },

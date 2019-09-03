@@ -49,11 +49,11 @@ const drawerNavigationOptions = ({ navigation }) => ({
 })
 
 PackageListScreen.navigationOptions = {
-  title: 'Active Parcels',
+  title: 'Active Packages',
 };
 
 PackageScreen.navigationOptions = {
-  title: 'Parcel',
+  title: 'Package',
 };
 
 AllLocationsScreen.navigationOptions = {

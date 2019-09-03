@@ -74,7 +74,7 @@ export default class PackageScreen extends React.Component {
 
     startChooseLocation() {
         PackageScreen.navigationOptions = {
-            title: 'Parcel',
+            title: 'Package',
         };
 
         this.setState({

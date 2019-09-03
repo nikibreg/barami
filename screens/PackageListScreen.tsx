@@ -54,7 +54,7 @@ export default class PackageListScreen extends React.Component {
                 source={require('../assets/images/no-messages.png')}
             >
                 <Text style={styles.emptyListText}>
-                    No parcels
+                    No packages
                 </Text>
             </ImageBackground>
         )
