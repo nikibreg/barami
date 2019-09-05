@@ -1,7 +1,6 @@
 import { AsyncStorage } from "react-native";
 import Package from "../types/Package";
 import User from "../types/User";
-import { NavigationActions } from "react-navigation";
 import NavigationService from "./NavigationService";
 
 export const isTrue = (value: "1" | "0") => value === "1";
@@ -41,7 +40,7 @@ export const getPackages = async () => {
         body,
         method: "post"
     })
-        .then(r=>r.json())
+        .then(r => r.json())
         .then(json => isTrue(json.error) ? [] : json.PACKAGES)
     return r
 }
@@ -51,4 +50,20 @@ export const logout = () => {
     AsyncStorage.removeItem('userInfo', () => {
         NavigationService.resetNavigate('Auth')
     })
+}
+
+export const getOrderById = async (ID) => {
+    const endpoint = "https://baramiwarehouse.com/UserApiController/orderdetails";
+    const body = new FormData();
+    const TOKEN = await token();
+    body.append("TOKEN", TOKEN);
+    body.append("ID", ID)
+
+    const r = await fetch(endpoint, {
+        body,
+        method: 'post'
+    })
+        .then(r => r.json())
+        .then(json => isTrue(json.error) ? null : json.ORDER[0])
+    return r
 }

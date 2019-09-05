@@ -18,6 +18,7 @@ export default class OfferListScreen extends React.Component {
     }
 
     async getOffers() {
+        this.toggleRefreshing()
         const endpoint = 'https://baramiwarehouse.com/UserApiController/offerlist';
         const body = new FormData();
         const TOKEN = await token()
@@ -26,15 +27,6 @@ export default class OfferListScreen extends React.Component {
             method: 'post',
             body
         })
-    }
-
-    toggleRefreshing() {
-        this.setState({ refreshing: !this.state.refreshing })
-    }
-
-    componentWillMount() {
-        this.toggleRefreshing()
-        this.getOffers()
             .then(r => r.json())
             .then(json => {
                 const { OFFERS } = json;
@@ -44,6 +36,15 @@ export default class OfferListScreen extends React.Component {
                 }
                 this.toggleRefreshing()
             })
+    }
+
+    toggleRefreshing() {
+        this.setState({ refreshing: !this.state.refreshing })
+    }
+
+    componentWillMount() {
+        this.getOffers()
+        setInterval(this.getOffers.bind(this), 10 * 1000)
     }
 
     goToOffer(offer: Offer) {
@@ -99,7 +100,7 @@ export default class OfferListScreen extends React.Component {
                 }
                 refreshControl={
                     <RefreshControl
-                        onRefresh={this.getOffers.bind(this)}
+                        onRefresh={() => this.getOffers()}
                         refreshing={this.state.refreshing}
                     />
                 }

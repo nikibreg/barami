@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Image, Platform, TouchableOpacity } from 'react-native';
-import { createStackNavigator } from 'react-navigation';
+import { createStackNavigator, createBottomTabNavigator } from 'react-navigation';
 import { createDrawerNavigator, DrawerActions } from 'react-navigation-drawer';
 import SideMenu from '../components/SideMenu';
 import AllLocationsScreen from '../screens/AllLocationsScreen';
@@ -23,7 +23,7 @@ const config = Platform.select({
 
 const drawerNavigationOptions = ({ navigation }) => ({
   headerLeft: ((a) => {
-    const mainScreens = ["AllLocationsScreen", "PackageListScreen", "OrderListScreen", "OfferListScreen"]
+    const mainScreens = ["PackagesNavigator", "OrderListScreen", "OfferListScreen"]
     const { routeName } = a.scene.route
 
     if (mainScreens.includes(routeName)) {
@@ -61,7 +61,7 @@ PackageScreen.navigationOptions = {
 };
 
 AllLocationsScreen.navigationOptions = {
-  title: 'All Locations',
+  title: 'Package Map',
 };
 
 OrderListScreen.navigationOptions = {
@@ -80,16 +80,39 @@ OfferListScreen.navigationOptions = {
   title: 'My Offers'
 }
 
+const PackagesNavigator = createBottomTabNavigator({
+  PackageListScreen: {
+    screen: PackageListScreen,
+    navigationOptions: {
+      tabBarIcon: ({ focused, horizontal, tintColor }) => (
+        <Ionicons size={25} color={tintColor} name='ios-cube' />
+      )
+    }
+  },
+  AllLocationsScreen: {
+    screen: AllLocationsScreen,
+    navigationOptions: {
+      tabBarIcon: ({ focused, horizontal, tintColor }) => (
+        <Ionicons size={25} color={tintColor} name='ios-globe' />
+      )
+    }
+  }
+}, {
+  animationEnabled: true,
+    swipeEnabled: true,
+    lazy: true
+  })
+
 const HomeStack = createStackNavigator(
   {
-    PackageListScreen,
+    PackagesNavigator,
     PackageScreen,
     OfferListScreen,
     OfferScreen,
     OfferIsTakenScreen,
     OrderListScreen,
     OrderScreen,
-    AllLocationsScreen,
+
     DeliveryTariffScreen,
   },
   {

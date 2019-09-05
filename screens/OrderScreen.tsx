@@ -1,8 +1,8 @@
-import React, { useState } from 'react'
-import { StyleSheet, View, ActivityIndicator, TouchableOpacity, Text } from "react-native";
+import polyline from '@mapbox/polyline';
+import React from 'react';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import MapView, { Marker, Polyline } from "react-native-maps";
-import Order from '../types/Order';
-import polyline from '@mapbox/polyline'
+import { getOrderById } from '../constants/API';
 import Colors from '../constants/Colors';
 import Layout from '../constants/Layout';
 const deltas = {
@@ -21,97 +21,135 @@ const getPolyline = (from, to) => {
         })
 }
 
-export default function OrderScreen(props) {
+export default class OrderScreen extends React.Component {
 
-    const order: Order = props.navigation.getParam('order')
-    const [initialRegion, setInitialRegion] = useState();
-    const [polyline, setPolyline] = useState()
-    const [timerFn, setTimerFn] = useState();
-    const fromMarker = {
-        latitude: +order.FROM_LAT,
-        longitude: +order.FROM_LONG,
-        ...deltas
-    }
-    const toMarker = {
-        latitude: +order.TO_LAT,
-        longitude: +order.TO_LONG,
-        ...deltas
+    state = {
+        order: null,
+        fromMarker: null,
+        toMarker: null,
+        initialRegion: null,
+        polyline: null,
+        timerFn: null
     }
 
-    const init = async () => {
-        if (!initialRegion) {
+    constructor(props) {
+        super(props)
+    }
+
+    setOrder(order) {
+        console.log('order', order)
+        const fromMarker = {
+            latitude: +order.FROM_LAT,
+            longitude: +order.FROM_LONG,
+            ...deltas
+        }
+        const toMarker = {
+            latitude: +order.TO_LAT,
+            longitude: +order.TO_LONG,
+            ...deltas
+        }
+        this.setState({ 
+            order, 
+            fromMarker, 
+            toMarker 
+        })
+    }
+
+    setInitialRegion(initialRegion) {
+        this.setState({ initialRegion })
+    }
+
+    setPolyline(polyline) {
+        this.setState({ polyline })
+    }
+
+    setTimerFn(timerFn) {
+        this.setState({ timerFn })
+    }
+
+    componentWillMount() {
+        this.init()
+        setInterval(this.init.bind(this), 10 * 1000)
+
+    }
+
+    async init() {
+        const orderId = this.props.navigation.getParam('orderId')
+        getOrderById(orderId)
+            .then(order => {
+                this.setOrder(order)
+            })
+        if (!this.state.initialRegion) {
             window.navigator.geolocation.getCurrentPosition(async (position) => {
-                setInitialRegion(position.coords)
+                this.setInitialRegion(position.coords)
             })
         }
     }
 
-    init()
-
-    const renderMarkers = () => {
+    renderMarkers() {
         const markers = [
             <Marker
                 key={'from'}
                 pinColor={'blue'}
-                coordinate={fromMarker} />,
+                coordinate={this.state.fromMarker} />,
             <Marker
                 key={'to'}
                 pinColor={'red'}
-                coordinate={toMarker} />
+                coordinate={this.state.toMarker} />
         ]
         return markers
     }
 
-    const togglePolyline = () => {
-        if (polyline) {
-            if (timerFn) {
+    togglePolyline() {
+        if (this.state.polyline) {
+            if (this.state.timerFn) {
                 console.log('clear')
-                clearInterval(timerFn)
-                setTimerFn(null)
+                clearInterval(this.state.timerFn)
+                this.setTimerFn(null)
             }
-            setPolyline(null)
+            this.setPolyline(null)
         } else {
             const turnOn = async () => {
-                const polyline = await getPolyline(initialRegion, toMarker)
-                setPolyline(polyline)
+                const polyline = await getPolyline(this.state.initialRegion, this.state.toMarker)
+                this.setPolyline(polyline)
                 console.log('set')
             }
             turnOn()
-            setTimerFn(setInterval(turnOn, 10 * 1000))
+            this.setTimerFn(setInterval(turnOn, 10 * 1000))
         }
     }
 
-    const renderPolyline = () => {
+    renderPolyline() {
         return (
             <Polyline
-                coordinates={polyline}
+                coordinates={this.state.polyline}
                 strokeColor={Colors.tintColor}
                 strokeWidth={5}
                 key='AIzaSyB8XZKE5kUzfCnQw9eichhuolFToO_I2rM' />
         )
     }
 
-    return (
-        <View style={styles.container}>
+    render = () => (
+        <View style={styles.container} >
             {
-                initialRegion
+                this.state.order && this.state.initialRegion
                     ?
                     <MapView
                         style={styles.mapView}
                         showsUserLocation={true}
                         followsUserLocation={true}
                         initialRegion={{
-                            ...initialRegion,
+                            ...this.state.initialRegion,
                             ...deltas
                         }}
                         key='5uxzw0c56bl368163'>
                         {
-                            renderMarkers()
+                            this.renderMarkers()
                         }
                         {
-                            polyline
+                            this.state.polyline
                                 ?
-                                renderPolyline()
+                                this.renderPolyline()
                                 :
                                 null
                         }
@@ -121,14 +159,14 @@ export default function OrderScreen(props) {
             }
             <TouchableOpacity
                 style={styles.toggleButton}
-                onPress={togglePolyline}>
+                onPress={this.togglePolyline.bind(this)}>
                 <Text style={styles.toggleButtonText}>
                     {
-                        (polyline ? 'Hide' : 'See') + ' directions'
+                        (this.state.polyline ? 'Hide' : 'See') + ' directions'
                     }
                 </Text>
             </TouchableOpacity>
-        </View>
+        </View >
     )
 }
 

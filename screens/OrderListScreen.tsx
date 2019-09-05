@@ -1,10 +1,10 @@
-import React from 'react';
-import { AsyncStorage, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import Order from '../types/Order';
 import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { token } from '../constants/API';
 import Colors from '../constants/Colors';
 import Layout from '../constants/Layout';
-import { token } from '../constants/API';
+import Order from '../types/Order';
 export default class OrderListScreen extends React.Component {
     state = {
         orders: [],
@@ -13,6 +13,7 @@ export default class OrderListScreen extends React.Component {
 
     componentWillMount() {
         this.getOrders()
+        setInterval(this.getOrders.bind(this), 10 * 1000)
     }
 
     setOrders(orders) {
@@ -52,7 +53,7 @@ export default class OrderListScreen extends React.Component {
 
     goToOrder(order: Order) {
         this.props.navigation.navigate('OrderScreen', {
-            order
+            orderId: order.ID
         })
     }
 

@@ -38,7 +38,7 @@ export default class OfferScreen extends React.Component {
                     this.handleTakenOffer()
                 } else {
                     this.props.navigation.navigate('OrderScreen', {
-                        order: this.state.offer
+                        orderId: this.state.offer.ID
                     })
                 }
             })

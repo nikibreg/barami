@@ -336,7 +336,7 @@ export default class PackageScreen extends React.Component {
         const order = this.orders[pkgIndex]
         console.log(pkgIndex, this.orders, order, pkg)
         this.props.navigation.navigate('OrderScreen', {
-            order
+            orderId: order.ID
         })
     }
 

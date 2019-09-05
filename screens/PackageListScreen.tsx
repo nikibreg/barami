@@ -6,6 +6,7 @@ import Colors from '../constants/Colors';
 import Layout from '../constants/Layout';
 import Package from '../types/Package';
 import EmptyList from '../components/EmptyList';
+import StyledModal from '../components/StyledModal';
 const grayTruckPNG = require('../assets/images/truck-gray.png');
 const colorTruckPNG = require('../assets/images/truck-color.png');
 export default class PackageListScreen extends React.Component {
@@ -31,10 +32,8 @@ export default class PackageListScreen extends React.Component {
             })
     }
     componentDidMount() {
-        return this.getPackages()
-            .catch(error => {
-                console.error(error);
-            });
+        this.getPackages()
+        setInterval(this.getPackages, 10 * 1000)            
     }
 
     goToDetails(pkg: Package) {
@@ -62,6 +61,7 @@ export default class PackageListScreen extends React.Component {
         } else {
             return (
                 <View style={styles.MainContainer}>
+                    {/* <StyledModal /> */}
                     <FlatList
                         refreshControl={
                             <RefreshControl
