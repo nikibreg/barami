@@ -8,55 +8,78 @@ const deltas = {
     longitudeDelta: 0.1,
 }
 
-export default function AllLocationsScreen(props) {
-    const [region, setRegion] = useState();
-    const [markers, setMarkers] = useState();
-
-    if (!region) {
-        navigator.geolocation.getCurrentPosition(position => setRegion(position.coords))
+export default class AllLocationsScreen extends React.Component {
+    state = {
+        region: null,
+        markers: null
     }
 
-    if (!markers) {
-        getPackages()
-            .then(packages => {
-                let markers = packages
-                .filter(pkg=>pkg.LAT && pkg.LONG)
-                .map(pkg => {
-                    let marker = {
-                        coordinate: {
-                            latitude: +pkg.LAT,
-                            longitude: +pkg.LONG,
-                            ...deltas
-                        },
-                        title: pkg.LOCATION,
-                        description: pkg.STATUS ? pkg.STATUS : pkg.cargo_type
-                    }
-                    return marker
-                })
-                setMarkers(markers)
+    setRegion(region) {
+        this.setState({ region })
+    }
+
+    setMarkers(markers) {
+        this.setState({ markers })
+    }
+
+    componentWillMount() {
+        navigator.geolocation.getCurrentPosition(position => this.setRegion(position.coords))
+
+        if (!this.state.markers) {
+            getPackages()
+            .then(packages => this.setPackages(packages))
+            setInterval(() => {
+                getPackages()
+                .then(packages => this.setPackages(packages))
+            }, 10 * 1000)
+        }
+
+    }
+
+
+    setPackages(packages) {
+        console.log('inside setpackages')
+        let markers = packages
+            .filter(pkg => pkg.LAT && pkg.LONG)
+            .map(pkg => {
+                let marker = {
+                    coordinate: {
+                        latitude: +pkg.LAT,
+                        longitude: +pkg.LONG,
+                        ...deltas
+                    },
+                    title: pkg.LOCATION,
+                    description: pkg.trackingnumber ? pkg.trackingnumber : pkg.STATUS
+                }
+                return marker
             })
+        this.setMarkers(markers)
     }
 
-    const renderMarkers = () => {
-        return markers.map((marker, i)=>(
-            <Marker key={i} {...marker}/>
+    renderMarkers() {
+        return this.state.markers.map((marker, i) => (
+            <Marker key={i} {...marker} />
         ))
     }
 
-    return (
-        <MapView style={styles.mapView} key='5uxzw0c56bl368163'
-            showsUserLocation={true}
-            followsUserLocation={true}
-            region={region ? {
-                ...region,
-                ...deltas
-            } : null}
-        >
-            {
-                markers ? renderMarkers() : null
-            }
-        </MapView>
-    )
+    render() {
+
+        return (
+            <MapView style={styles.mapView} key='5uxzw0c56bl368163'
+                showsUserLocation={true}
+                followsUserLocation={true}
+                region={
+                    this.state.region ? {
+                        ...this.state.region,
+                        ...deltas
+                    } : null}
+            >
+                {
+                    this.state.markers ? this.renderMarkers() : null
+                }
+            </MapView >
+        )
+    }
 }
 
 const styles = StyleSheet.create({

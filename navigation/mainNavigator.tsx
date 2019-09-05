@@ -82,11 +82,11 @@ OfferListScreen.navigationOptions = {
 
 const HomeStack = createStackNavigator(
   {
+    PackageListScreen,
+    PackageScreen,
     OfferListScreen,
     OfferScreen,
     OfferIsTakenScreen,
-    PackageListScreen,
-    PackageScreen,
     OrderListScreen,
     OrderScreen,
     AllLocationsScreen,

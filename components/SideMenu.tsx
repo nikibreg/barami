@@ -46,7 +46,8 @@ export default class SideMenu extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
-            userInfo: null
+            userInfo: null,
+            isLoading: false
         }
         AsyncStorage.getItem('userInfo')
             .then(userInfo => {
@@ -61,6 +62,7 @@ export default class SideMenu extends React.Component {
                         this.menuItems.splice(1, 0, offersTab)
                     }
                 }
+                this.setState({ isLoading: false })
             })
     }
 
@@ -126,6 +128,8 @@ export default class SideMenu extends React.Component {
 
                 <View style={styles.buttons}>
                     {
+                        !this.state.isLoading
+                        ?
                         this.menuItems.map((menuItem, i) => {
                             return (
                                 <TouchableOpacity
@@ -139,6 +143,8 @@ export default class SideMenu extends React.Component {
                                 </TouchableOpacity>
                             )
                         })
+                        :
+                        null
                     }
 
                 </View>
