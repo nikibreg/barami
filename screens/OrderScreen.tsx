@@ -124,7 +124,7 @@ export default function OrderScreen(props) {
                 onPress={togglePolyline}>
                 <Text style={styles.toggleButtonText}>
                     {
-                        polyline ? 'Hide' : 'See' + ' directions'
+                        (polyline ? 'Hide' : 'See') + ' directions'
                     }
                 </Text>
             </TouchableOpacity>

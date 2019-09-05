@@ -30,9 +30,10 @@ export default function DeliveryTariffScreen(props) {
         return balance >= rate
     }
 
-    const buy = async (balance) => {
+    const buy = async (balance, key) => {
         const body = props.navigation.getParam('body')
         body.append('NOTE', note)
+        body.append('BALANCE', key)
         const endpoint = 'https://baramiwarehouse.com/UserApiController/order';
         return fetch(endpoint, {
             method: "POST",
@@ -55,7 +56,7 @@ export default function DeliveryTariffScreen(props) {
                         return (
                             <TouchableOpacity
                                 key={i}
-                                onPress={() => buy(balance)}
+                                onPress={() => buy(balance, key)}
                                 disabled={!isEnough(key)}
                                 style={[styles.paymentMethodButton,
                                 !isEnough(key)
@@ -95,12 +96,12 @@ export default function DeliveryTariffScreen(props) {
                     Order:
                 </Text>
                 <Text style={[styles.headerText, styles.bigHeaderText]}>
-                    $ {rates.RATE_USD}
+                    {rates.MAIN_RATE}
                 </Text>
                 <View style={[styles.inputContainer]}>
                     <Ionicons name="ios-paper" color={"#C4C4C9"} size={25} />
                     <TextInput
-                        multiline={true}
+                        // multiline={true}
                         placeholder={"Add a note..."}
                         style={styles.input}
                         onChangeText={(note) => setNote(note)}

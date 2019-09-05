@@ -1,7 +1,7 @@
 import { token, isTrue, logout } from "./API";
 import { AsyncStorage } from "react-native";
 
-export default async function sendLocation(props) {
+export default async function sendLocation() {
     const TOKEN = await token();
     if (TOKEN) {
         window.navigator.geolocation.getCurrentPosition((position) => {
@@ -17,16 +17,14 @@ export default async function sendLocation(props) {
                     method: 'post'
                 })
                     .then((r) => {
+                        // console.log(r.status)
                         r.json()
                             .then(async (json) => {
-                                const { ORDERS } = json
+                                const { ORDERS, OFFERS } = json
                                 if (json.error) {
                                     if (isTrue(json.error)) {
                                         logout()
                                     }
-                                }
-                                if (ORDERS) {
-                                    AsyncStorage.setItem('ORDERS', JSON.stringify(ORDERS));
                                 }
                             })
                     })

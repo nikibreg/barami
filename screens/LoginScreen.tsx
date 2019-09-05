@@ -36,7 +36,7 @@ export default class LoginScreen extends React.Component {
       body: formData,
       method: "POST"
     })
-      .then(r => r.json());
+    .then(r => r.json());
 
     if (!isTrue(r.error as any)) {
       this.saveUser(r, () => {

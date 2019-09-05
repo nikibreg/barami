@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { AsyncStorage, StyleSheet, Text, View } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { BalanceRows, logout, resetNavigate, token } from '../constants/API';
+import { BalanceRows, logout, resetNavigate, token, isTrue } from '../constants/API';
 import Colors from '../constants/Colors';
 const getBalances = async () => {
     const endpoint = 'https://baramiwarehouse.com/UserApiController/balances';
@@ -52,6 +52,14 @@ export default class SideMenu extends React.Component {
             .then(userInfo => {
                 if (userInfo) {
                     this.setUserinfo(JSON.parse(userInfo))
+                    if(isTrue(this.state.userInfo.DRIVER)){
+                        const offersTab = {
+                            label: 'Offers',
+                            action: () => { this.props.navigation.navigate('OfferListScreen') },
+                            icon: 'ios-pin'
+                        }
+                        this.menuItems.splice(1, 0, offersTab)
+                    }
                 }
             })
     }
@@ -76,7 +84,7 @@ export default class SideMenu extends React.Component {
         {
             label: 'Packages',
             action: () => { this.props.navigation.navigate('PackageListScreen') },
-            icon: 'ios-airplane'
+            icon: 'ios-cube'
         },
         {
             label: 'Orders',
@@ -86,7 +94,7 @@ export default class SideMenu extends React.Component {
         {
             label: 'Map',
             action: () => { this.props.navigation.navigate('AllLocationsScreen') },
-            icon: 'ios-map'
+            icon: 'ios-globe'
         },
         {
             label: 'Logout',

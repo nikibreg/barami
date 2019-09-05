@@ -4,6 +4,7 @@ import Order from '../types/Order';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '../constants/Colors';
 import Layout from '../constants/Layout';
+import { token } from '../constants/API';
 export default class OrderListScreen extends React.Component {
     state = {
         orders: [],
@@ -24,19 +25,29 @@ export default class OrderListScreen extends React.Component {
         })
     }
 
-    getOrders() {
+    async getOrders() {
+        const endpoint = 'https://baramiwarehouse.com/UserApiController/orderList';
+        const TOKEN = await token()
+        const body = new FormData();
+        body.append('TOKEN', TOKEN)
+
         this.toggleRefreshing()
-        AsyncStorage.getItem('ORDERS', (error, result) => {
-            if (result) {
-                console.log(JSON.parse(result))
-                try {
-                    this.setOrders(JSON.parse(result))
-                } catch (error) {
-                    console.log(error)
-                }
-            }
-            this.toggleRefreshing()
+        fetch(endpoint, {
+            method: 'post',
+            body
         })
+            .then(r => r.json())
+            .then(json => {
+                if (json) {
+                    const { ORDERS } = json;
+                    try {
+                        this.setOrders(ORDERS)
+                    } catch (error) {
+                        console.log(error)
+                    }
+                }
+                this.toggleRefreshing()
+            })
     }
 
     goToOrder(order: Order) {

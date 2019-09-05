@@ -63,6 +63,8 @@ function handleFinishLoading(setLoadingComplete) {
 
 console.disableYellowBox = true;
 
+sendLocation()
+
 setInterval(sendLocation, 10 * 1000)
 
 const styles = StyleSheet.create({

@@ -40,24 +40,33 @@ export default class PackageScreen extends React.Component {
         return false
     }
 
-    setButtonType() {
+    async setButtonType() {
         const pkg: Package = this.props.navigation.getParam('pkg')
         let buttonType: 'active' | 'shipping';
 
-        AsyncStorage.getItem('ORDERS', (error, result) => {
-            if (result) {
-                const ORDERS = JSON.parse(result)
-                this.orders = ORDERS
-
-                if (ORDERS.map(order => order.TRACKING_ID).includes(pkg.ID)) {
-                    buttonType = 'shipping'
-                    this.setState({ buttonType })
-                } else if (isTrue(pkg.GET_BUTTON)) {
-                    buttonType = 'active'
-                    this.setState({ buttonType })
-                }
-            }
+        const endpoint = 'https://baramiwarehouse.com/UserApiController/orderList';
+        const TOKEN = await token()
+        const body = new FormData();
+        body.append('TOKEN', TOKEN)
+        fetch(endpoint, {
+            body,
+            method: 'post'
         })
+            .then(r => r.json())
+            .then(result => {
+                if (result) {
+                    const { ORDERS } = result
+                    this.orders = ORDERS
+
+                    if (ORDERS.map(order => order.TRACKING_ID).includes(pkg.ID)) {
+                        buttonType = 'shipping'
+                        this.setState({ buttonType })
+                    } else if (isTrue(pkg.GET_BUTTON)) {
+                        buttonType = 'active'
+                        this.setState({ buttonType })
+                    }
+                }
+            })
     }
 
     componentWillMount() {
@@ -153,15 +162,14 @@ export default class PackageScreen extends React.Component {
     getAddressByLatLng(latitude, longitude) {
         const apiKey = 'AIzaSyB8XZKE5kUzfCnQw9eichhuolFToO_I2rM'
         const sessionToken = '1234567890'
-        const endpoint = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude}, ${longitude}&key=${apiKey}&sessiontoken=${sessionToken}`
+        const endpoint = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude}, ${longitude}&key=${apiKey}&sessiontoken=${sessionToken}&language=en`
         return fetch(endpoint)
             .then(r => r.json())
-        // .then(json => json.results.map(result => result.formatted_address))
     }
 
     getLatLngByAddress(address: string) {
         const apiKey = 'AIzaSyB8XZKE5kUzfCnQw9eichhuolFToO_I2rM'
-        const endpoint = `https://maps.googleapis.com/maps/api/geocode/json?address=${address}&key=${apiKey}`
+        const endpoint = `https://maps.googleapis.com/maps/api/geocode/json?address=${address}&key=${apiKey}&language=en`
         return fetch(endpoint)
             .then(r => r.json())
         // .then(json => json.results[0].geometry.location)
@@ -173,7 +181,7 @@ export default class PackageScreen extends React.Component {
         const input = this.state.locationInputValue;
         const apiKey = 'AIzaSyB8XZKE5kUzfCnQw9eichhuolFToO_I2rM'
         const radius = 10 * 1000
-        const endpoint = `https://maps.googleapis.com/maps/api/place/autocomplete/json?radius=${radius}&key=${apiKey}&location=${latlng}&input=${input}`
+        const endpoint = `https://maps.googleapis.com/maps/api/place/autocomplete/json?radius=${radius}&key=${apiKey}&location=${latlng}&input=${input}&language=en`
         return fetch(endpoint)
             .then(r => r.json())
             .then(json =>
@@ -324,7 +332,7 @@ export default class PackageScreen extends React.Component {
 
     goToOrder() {
         const pkg: Package = this.props.navigation.getParam('pkg')
-        const pkgIndex = this.orders.map(order=>order.TRACKING_ID).findIndex(id=>id===pkg.ID) 
+        const pkgIndex = this.orders.map(order => order.TRACKING_ID).findIndex(id => id === pkg.ID)
         const order = this.orders[pkgIndex]
         console.log(pkgIndex, this.orders, order, pkg)
         this.props.navigation.navigate('OrderScreen', {
@@ -333,7 +341,7 @@ export default class PackageScreen extends React.Component {
     }
 
     renderButton() {
-        
+
         return (
             this.state.buttonType
                 ?
@@ -341,10 +349,10 @@ export default class PackageScreen extends React.Component {
                     style={[styles.button]}
                     onPress={
                         this.state.buttonType === 'active'
-                        ?
-                        this.startChooseLocation.bind(this)
-                        :
-                        this.goToOrder.bind(this)
+                            ?
+                            this.startChooseLocation.bind(this)
+                            :
+                            this.goToOrder.bind(this)
                     }
                 >
                     <Text style={[styles.buttonText]}>

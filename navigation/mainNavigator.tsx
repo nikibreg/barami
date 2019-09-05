@@ -8,10 +8,14 @@ import AllLocationsScreen from '../screens/AllLocationsScreen';
 import AuthLoadingScreen from '../screens/AuthLoadingScreen';
 import DeliveryTariffScreen from '../screens/DeliveryTariffScreen';
 import LoginScreen from '../screens/LoginScreen';
+import OfferScreen from '../screens/OfferScreen';
 import OrderListScreen from '../screens/OrderListScreen';
 import OrderScreen from '../screens/OrderScreen';
 import PackageListScreen from '../screens/PackageListScreen';
 import PackageScreen from '../screens/PackageScreen';
+import OfferListScreen from '../screens/OfferListScreen'
+import OfferIsTakenScreen from '../screens/OfferIsTakenScreen';
+
 const config = Platform.select({
   web: { headerMode: 'screen' },
   default: {},
@@ -19,7 +23,7 @@ const config = Platform.select({
 
 const drawerNavigationOptions = ({ navigation }) => ({
   headerLeft: ((a) => {
-    const mainScreens = ["AllLocationsScreen", "PackageListScreen", "OrderListScreen"]
+    const mainScreens = ["AllLocationsScreen", "PackageListScreen", "OrderListScreen", "OfferListScreen"]
     const { routeName } = a.scene.route
 
     if (mainScreens.includes(routeName)) {
@@ -68,8 +72,19 @@ OrderScreen.navigationOptions = {
   title: 'Order',
 };
 
+OfferScreen.navigationOptions = {
+  title: 'Offer'
+}
+
+OfferListScreen.navigationOptions = {
+  title: 'My Offers'
+}
+
 const HomeStack = createStackNavigator(
   {
+    OfferListScreen,
+    OfferScreen,
+    OfferIsTakenScreen,
     PackageListScreen,
     PackageScreen,
     OrderListScreen,

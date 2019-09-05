@@ -1,10 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View, RefreshControl, ImageBackground } from 'react-native';
-import { token, hasNegativeBalance, getPackages } from '../constants/API';
+import { ActivityIndicator, FlatList, Image, ImageBackground, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { getPackages, hasNegativeBalance, isTrue } from '../constants/API';
 import Colors from '../constants/Colors';
-import Package from '../types/Package';
 import Layout from '../constants/Layout';
+import Package from '../types/Package';
+import EmptyList from '../components/EmptyList';
+const grayTruckPNG = require('../assets/images/truck-gray.png');
+const colorTruckPNG = require('../assets/images/truck-color.png');
 export default class PackageListScreen extends React.Component {
     constructor(props) {
         super(props);
@@ -45,20 +48,8 @@ export default class PackageListScreen extends React.Component {
         return type
     }
 
-    renderEmptyList() {
-        return (
-
-            <ImageBackground
-                imageStyle={styles.emptyListImage}
-                style={styles.emptyListView}
-                source={require('../assets/images/no-messages.png')}
-            >
-                <Text style={styles.emptyListText}>
-                    No packages
-                </Text>
-            </ImageBackground>
-        )
-
+    isPaid(pkg: Package) {
+        return +pkg.CHARGES > 0 && +pkg.tracking_balance === 0;
     }
 
     render() {
@@ -79,8 +70,12 @@ export default class PackageListScreen extends React.Component {
                                 onRefresh={this.getPackages.bind(this)}
                             />
                         }
-                        
-                        ListEmptyComponent={this.renderEmptyList()}
+
+                        ListEmptyComponent={
+                            <EmptyList
+                                source={require('../assets/images/illustrations/no-messages.png')}
+                                text='No packages' /> 
+                        }
                         data={this.state.dataSource}
                         maxToRenderPerBatch={10}
                         renderItem={({ item, index }) => {
@@ -105,12 +100,32 @@ export default class PackageListScreen extends React.Component {
                                         <View style={{ display: "flex", flexDirection: "row" }}>
                                             <Text style={styles.locationText}>{pkg.LOCATION}</Text>
                                         </View>
-                                        <Text style={hasNegativeBalance(pkg)
-                                            ? styles.negativeBalanceText
-                                            : styles.positiveBalanceText
-                                        }>
-                                            {pkg.tracking_balance}
-                                        </Text>
+
+                                        <ImageBackground
+                                            style={styles.balanceContainer}
+                                            imageStyle={styles.truckIcon}
+                                            source={
+                                                isTrue(pkg.GET_BUTTON)
+                                                    ?
+                                                    colorTruckPNG
+                                                    :
+                                                    grayTruckPNG
+                                            }
+                                        >
+                                            <Text style={hasNegativeBalance(pkg)
+                                                ? styles.negativeBalanceText
+                                                : styles.positiveBalanceText
+                                            }>
+                                                {
+                                                    !this.isPaid(pkg)
+                                                        ?
+                                                        pkg.tracking_balance
+                                                        :
+                                                        'Paid'
+                                                }
+                                            </Text>
+                                        </ImageBackground>
+
                                     </View>
                                     <View style={[styles.center, { width: 50 }]}>
                                         <Ionicons size={30} color="#C6CCD1" name="ios-arrow-forward" />
@@ -161,10 +176,12 @@ const styles = StyleSheet.create({
         fontSize: 12
     },
     negativeBalanceText: {
-        color: "red"
+        color: "red",
+        textAlign: 'right'
     },
     positiveBalanceText: {
-        color: "green"
+        color: "green",
+        textAlign: 'right'
     },
     seeMoreButton: {
         display: "none",
@@ -201,30 +218,17 @@ const styles = StyleSheet.create({
         color: "white",
         fontSize: 30
     },
-    emptyListView: {
+    balanceContainer: {
         flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginLeft: Layout.window.width / 4,
-        marginTop: Layout.window.width / 2,
         display: 'flex',
-        opacity: 0.5,
-        width: Layout.window.width / 2,
-        height: Layout.window.width / 2 + 45,
-        
+        justifyContent: 'center'
     },
-    emptyListImage: {
-        backgroundColor: 'whitesmoke',
-        borderRadius: Layout.window.width / 2,
-        width: Layout.window.width / 2,
-        height: Layout.window.width / 2,
-    },
-    emptyListText: {
+    truckIcon: {
         flex: 1,
-        fontSize: 15,
-        textAlign:'center',
-        textAlignVertical: 'bottom',
-        fontFamily: 'lowercase',
-        textTransform: 'uppercase',
+        height: 32,
+        width: 32,
+        alignSelf: 'flex-end',
+        marginRight: 10,
+        resizeMode: 'center'
     }
 });
