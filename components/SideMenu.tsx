@@ -90,6 +90,11 @@ export default class SideMenu extends React.Component {
             icon: 'ios-card'
         },
         {
+            label: 'Settings',
+            action: () => { NavigationService.navigate('SettingsScreen') },
+            icon: 'ios-settings'
+        },
+        {
             label: 'Logout',
             action: () => { this.logout() },
             icon: 'ios-exit'
@@ -105,6 +110,9 @@ export default class SideMenu extends React.Component {
                     <View style={styles.coverTextsContainer}>
                         <Text style={styles.coverName}>
                             {this.state.userInfo && this.state.userInfo.NAME}
+                        </Text>
+                        <Text style={styles.driverTag}>
+                            DRIVER
                         </Text>
                         <Text style={styles.coverEmail}>
                             {this.state.userInfo && this.state.userInfo.EMAIL}
@@ -149,7 +157,7 @@ const styles = StyleSheet.create({
         flex: 1
     },
     cover: {
-        backgroundColor: Colors.darkTint,
+        // backgroundColor: Colors.darkTint,
         height: 160,
     },
     coverTextsContainer: {
@@ -164,10 +172,21 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.tintColor,
         alignItems: 'center'
     },
-    coverName: { color: 'white', fontSize: 30 },
-    coverEmail: {
+    coverName: { 
+        color: Colors.darkTint, 
+        fontSize: 30 
+    },
+    driverTag: {
+        backgroundColor: Colors.tintColor,
+        paddingVertical: 5,
+        paddingHorizontal: 10,
         color: 'white',
-        fontSize: 10
+        borderRadius: 20,
+        fontSize: 12
+    },
+    coverEmail: {
+        color: Colors.darkTint,
+        fontSize: 12
     },
     button: {
         display: 'flex',

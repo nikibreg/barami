@@ -16,6 +16,7 @@ import OrderListScreen from '../screens/OrderListScreen';
 import OrderScreen from '../screens/OrderScreen';
 import PackageListScreen from '../screens/PackageListScreen';
 import PackageScreen from '../screens/PackageScreen';
+import SettingsScreen from '../screens/Settings';
 
 const config = Platform.select({
   web: { headerMode: 'screen' },
@@ -24,7 +25,7 @@ const config = Platform.select({
 
 const drawerNavigationOptions = ({ navigation }) => ({
   headerLeft: ((a) => {
-    const mainScreens = ["PackagesNavigator", "OrderListScreen", "OffersNavigator"]
+    const mainScreens = ["PackagesNavigator", "OrderListScreen", "OffersNavigator", "SettingsScreen"]
     const { routeName } = a.scene.route
 
     if (mainScreens.includes(routeName)) {
@@ -85,6 +86,10 @@ OfferMapScreen.navigationOptions = {
   title: 'Offers Map'
 }
 
+SettingsScreen.navigationOptions = {
+  title: 'Settings'
+}
+
 const PackagesNavigator = createBottomTabNavigator({
   PackageListScreen: {
     screen: PackageListScreen,
@@ -139,8 +144,8 @@ const HomeStack = createStackNavigator(
     OffersNavigator,
     OfferScreen,
     OfferIsTakenScreen,
-
     DeliveryTariffScreen,
+    SettingsScreen,
   },
   {
     defaultNavigationOptions: drawerNavigationOptions,
