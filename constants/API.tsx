@@ -67,3 +67,47 @@ export const getOrderById = async (ID) => {
         .then(json => isTrue(json.error) ? null : json.ORDER[0])
     return r
 }
+
+export const pickupRequest = async (ID) => {
+    const endpoint = "https://baramiwarehouse.com/UserApiController/pickedup";
+    const body = new FormData();
+    const TOKEN = await token();
+    body.append("TOKEN", TOKEN);
+    body.append("ID", ID)
+
+    const r = await fetch(endpoint, {
+        body,
+        method: 'post'
+    })
+        .then(r => r.json())
+
+    return r
+}
+
+export const doneRequest = async (ID) => {
+    const endpoint = "https://baramiwarehouse.com/UserApiController/done";
+    const body = new FormData();
+    const TOKEN = await token();
+    body.append("TOKEN", TOKEN);
+    body.append("ID", ID)
+
+    const r = await fetch(endpoint, {
+        body,
+        method: 'post'
+    })
+        .then(r => r.json())
+
+    return r
+}
+
+export const getOffers = async () => {
+    const endpoint = 'https://baramiwarehouse.com/UserApiController/offerlist';
+    const body = new FormData();
+    const TOKEN = await token()
+    body.append('TOKEN', TOKEN);
+    return fetch(endpoint, {
+        method: 'post',
+        body
+    })
+        .then(r => r.json())
+}

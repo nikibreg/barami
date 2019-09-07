@@ -27,10 +27,20 @@ function navigate(routeName, params) {
   );
 }
 
+function replace(routeName, params){
+  _navigator.dispatch(
+    StackActions.replace({
+      routeName,
+      params,
+    })
+  );
+}
+
 // add other navigation functions that you need and export them
 
 export default {
   navigate,
   resetNavigate,
   setTopLevelNavigator,
+  replace
 };

@@ -2,8 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { AsyncStorage, StyleSheet, Text, View } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { BalanceRows, logout, resetNavigate, token, isTrue } from '../constants/API';
+import { BalanceRows, isTrue, logout, token } from '../constants/API';
 import Colors from '../constants/Colors';
+import NavigationService from '../constants/NavigationService';
 const getBalances = async () => {
     const endpoint = 'https://baramiwarehouse.com/UserApiController/balances';
     const body = new FormData();
@@ -53,10 +54,10 @@ export default class SideMenu extends React.Component {
             .then(userInfo => {
                 if (userInfo) {
                     this.setUserinfo(JSON.parse(userInfo))
-                    if(isTrue(this.state.userInfo.DRIVER)){
+                    if (isTrue(this.state.userInfo.DRIVER)) {
                         const offersTab = {
                             label: 'Offers',
-                            action: () => { this.props.navigation.navigate('OfferListScreen') },
+                            action: () => { NavigationService.navigate('OffersNavigator') },
                             icon: 'ios-pin'
                         }
                         this.menuItems.splice(1, 0, offersTab)
@@ -73,11 +74,6 @@ export default class SideMenu extends React.Component {
             })
     }
 
-
-    navigate(routeName: string) {
-        resetNavigate(routeName)
-    }
-
     logout() {
         logout()
     }
@@ -85,18 +81,13 @@ export default class SideMenu extends React.Component {
     menuItems = [
         {
             label: 'Packages',
-            action: () => { this.props.navigation.navigate('PackageListScreen') },
+            action: () => { NavigationService.navigate('PackagesNavigator') },
             icon: 'ios-cube'
         },
         {
             label: 'Orders',
-            action: () => { this.props.navigation.navigate('OrderListScreen') },
+            action: () => { NavigationService.navigate('OrderListScreen') },
             icon: 'ios-card'
-        },
-        {
-            label: 'Map',
-            action: () => { this.props.navigation.navigate('AllLocationsScreen') },
-            icon: 'ios-globe'
         },
         {
             label: 'Logout',
@@ -129,22 +120,22 @@ export default class SideMenu extends React.Component {
                 <View style={styles.buttons}>
                     {
                         !this.state.isLoading
-                        ?
-                        this.menuItems.map((menuItem, i) => {
-                            return (
-                                <TouchableOpacity
-                                    key={i}
-                                    style={styles.button}
-                                    onPress={() => menuItem.action()}>
-                                    <Ionicons name={menuItem.icon} style={styles.buttonIcon} />
-                                    <Text style={styles.buttonText}>
-                                        {menuItem.label}
-                                    </Text>
-                                </TouchableOpacity>
-                            )
-                        })
-                        :
-                        null
+                            ?
+                            this.menuItems.map((menuItem, i) => {
+                                return (
+                                    <TouchableOpacity
+                                        key={i}
+                                        style={styles.button}
+                                        onPress={() => menuItem.action()}>
+                                        <Ionicons name={menuItem.icon} style={styles.buttonIcon} />
+                                        <Text style={styles.buttonText}>
+                                            {menuItem.label}
+                                        </Text>
+                                    </TouchableOpacity>
+                                )
+                            })
+                            :
+                            null
                     }
 
                 </View>

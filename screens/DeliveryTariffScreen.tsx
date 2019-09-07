@@ -6,10 +6,12 @@ import Colors from '../constants/Colors';
 import Package from '../types/Package';
 import { Ionicons } from '@expo/vector-icons';
 import { TextInput } from 'react-native-gesture-handler';
+import StyledModal from '../components/StyledModal';
 
 export default function DeliveryTariffScreen(props) {
     const [balances, setBalances] = useState();
     const [note, setNote] = useState('')
+    const [modalOn, toggleModal] = useState()
     const ADDR: string = props.navigation.getParam('ADDR')
     const rates = props.navigation.getParam('rates');
     if (!balances) {
@@ -27,6 +29,7 @@ export default function DeliveryTariffScreen(props) {
     const isEnough = (key) => {
         const balance = +balances[key].amount
         const rate = +rates[rateKeys[key]]
+        return true
         return balance >= rate
     }
 
@@ -40,9 +43,23 @@ export default function DeliveryTariffScreen(props) {
             body
         })
             .then(async (r) => {
-                props.navigation.navigate("PackageListScreen")
+                toggleModal(true)
             })
+    }
 
+    const renderModal = () => {
+        return (
+            modalOn
+            ?
+            <StyledModal  
+                modalType='success'
+                text={'Order successfully placed'}
+                cancel={()=>props.navigation.navigate("PackageListScreen")}
+                ok={()=>props.navigation.navigate("PackageListScreen")}
+            />
+            : 
+            null
+        )
     }
 
     const renderButtons = () => {
@@ -88,6 +105,9 @@ export default function DeliveryTariffScreen(props) {
 
     return (
         <View style={styles.container}>
+            {
+                renderModal()
+            }
             <View style={styles.headerView}>
                 <Text style={[styles.headerText, styles.smallHeaderText]}>
                     {ADDR}

@@ -1,12 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { ActivityIndicator, FlatList, Image, ImageBackground, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, ImageBackground, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import EmptyList from '../components/EmptyList';
 import { getPackages, hasNegativeBalance, isTrue } from '../constants/API';
 import Colors from '../constants/Colors';
-import Layout from '../constants/Layout';
+import NavigationService from '../constants/NavigationService';
 import Package from '../types/Package';
-import EmptyList from '../components/EmptyList';
-import StyledModal from '../components/StyledModal';
 const grayTruckPNG = require('../assets/images/truck-gray.png');
 const colorTruckPNG = require('../assets/images/truck-color.png');
 export default class PackageListScreen extends React.Component {
@@ -31,13 +30,38 @@ export default class PackageListScreen extends React.Component {
                 });
             })
     }
+
+    timer;
     componentDidMount() {
         this.getPackages()
-        setInterval(this.getPackages, 10 * 1000)            
+
+
+        this.didFocusSubscription = this.props.navigation.addListener(
+            'willFocus',
+            payload => {
+                console.log('settimer')
+                this.timer = setInterval(this.getPackages, 12 * 1000)
+            }
+        );
+
+        this.didBlurSubscription = this.props.navigation.addListener(
+            'willBlur',
+            payload => {
+                console.log('cleartimer')
+                clearInterval(this.timer)
+            }
+        );
     }
 
+    componentWillUnmount(){
+        this.didFocusSubscription.remove();
+        this.didBlurSubscription.remove();
+    }
+
+
+
     goToDetails(pkg: Package) {
-        this.props.navigation.navigate("PackageScreen", {
+        NavigationService.replace("PackageScreen", {
             pkg
         })
     }
@@ -61,7 +85,6 @@ export default class PackageListScreen extends React.Component {
         } else {
             return (
                 <View style={styles.MainContainer}>
-                    {/* <StyledModal /> */}
                     <FlatList
                         refreshControl={
                             <RefreshControl
@@ -74,7 +97,7 @@ export default class PackageListScreen extends React.Component {
                         ListEmptyComponent={
                             <EmptyList
                                 source={require('../assets/images/illustrations/no-messages.png')}
-                                text='No packages' /> 
+                                text='No packages' />
                         }
                         data={this.state.dataSource}
                         maxToRenderPerBatch={10}

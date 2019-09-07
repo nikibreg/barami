@@ -2,7 +2,8 @@ import polyline from '@mapbox/polyline';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import MapView, { Marker, Polyline } from "react-native-maps";
-import { getOrderById } from '../constants/API';
+import StyledModal from '../components/StyledModal';
+import { doneRequest, getOrderById, isTrue, pickupRequest, userInfo } from '../constants/API';
 import Colors from '../constants/Colors';
 import Layout from '../constants/Layout';
 const deltas = {
@@ -29,15 +30,15 @@ export default class OrderScreen extends React.Component {
         toMarker: null,
         initialRegion: null,
         polyline: null,
-        timerFn: null
+        timerFn: null,
+        carMarker: null
     }
 
     constructor(props) {
         super(props)
     }
 
-    setOrder(order) {
-        console.log('order', order)
+    async setOrder(order) {
         const fromMarker = {
             latitude: +order.FROM_LAT,
             longitude: +order.FROM_LONG,
@@ -48,10 +49,16 @@ export default class OrderScreen extends React.Component {
             longitude: +order.TO_LONG,
             ...deltas
         }
-        this.setState({ 
-            order, 
-            fromMarker, 
-            toMarker 
+        let carMarker = !this.state.isDriver ? {
+            latitude: +order.CAR_LAT,
+            longitude: +order.CAR_LONG,
+            ...deltas
+        } : null
+        this.setState({
+            order,
+            fromMarker,
+            toMarker,
+            carMarker
         })
     }
 
@@ -67,10 +74,35 @@ export default class OrderScreen extends React.Component {
         this.setState({ timerFn })
     }
 
+    timer
     componentWillMount() {
-        this.init()
-        setInterval(this.init.bind(this), 10 * 1000)
+        userInfo()
+            .then(string => JSON.parse(string))
+            .then(json => {
+                this.setState({ isDriver: isTrue(json.DRIVER) })
+            })
 
+        this.init()
+        this.didFocusSubscription = this.props.navigation.addListener(
+            'willFocus',
+            payload => {
+                console.log('settimer')
+                this.timer = setInterval(this.init.bind(this), 12 * 1000)
+            }
+        );
+
+        this.didBlurSubscription = this.props.navigation.addListener(
+            'willBlur',
+            payload => {
+                console.log('cleartimer')
+                clearInterval(this.timer)
+            }
+        );
+    }
+
+    componentWillUnmount() {
+        this.didFocusSubscription.remove();
+        this.didBlurSubscription.remove();
     }
 
     async init() {
@@ -97,13 +129,61 @@ export default class OrderScreen extends React.Component {
                 pinColor={'red'}
                 coordinate={this.state.toMarker} />
         ]
+        if (this.state.carMarker) {
+            markers.push(<Marker
+                key={'car'}
+                pinColor={'yellow'}
+                coordinate={this.state.carMarker} />)
+        }
         return markers
+    }
+
+    renderButtonByStatus() {
+        if (!this.state.isDriver) {
+            return null;
+        }
+        let ok, cancel, buttonText;
+        cancel = () => {
+            this.setState({ showModal: false })
+        }
+        if (this.state.order.STATUS === 'TAKEN') {
+            ok = () => {
+                cancel()
+                pickupRequest(this.state.order.ID)
+            }
+            buttonText = 'PICKED UP'
+        } else if (this.state.order.STATUS === 'PICKED UP') {
+            ok = () => {
+                cancel()
+                doneRequest(this.state.order.ID)
+            }
+            buttonText = 'DONE'
+        } else {
+            return null
+        }
+        return [
+            <TouchableOpacity
+                key='button'
+                style={[styles.button, styles.driverActionButton]}
+                onPress={() => this.setState({ showModal: true })}>
+                <Text style={[styles.buttonText, styles.driverActionText]}>
+                    {buttonText}
+                </Text>
+            </TouchableOpacity>,
+            this.state.showModal &&
+            <StyledModal
+                key='modal'
+                text='Are you sure?'
+                modalType='warn'
+                ok={ok}
+                cancel={cancel}
+            />
+        ]
     }
 
     togglePolyline() {
         if (this.state.polyline) {
             if (this.state.timerFn) {
-                console.log('clear')
                 clearInterval(this.state.timerFn)
                 this.setTimerFn(null)
             }
@@ -112,10 +192,9 @@ export default class OrderScreen extends React.Component {
             const turnOn = async () => {
                 const polyline = await getPolyline(this.state.initialRegion, this.state.toMarker)
                 this.setPolyline(polyline)
-                console.log('set')
             }
             turnOn()
-            this.setTimerFn(setInterval(turnOn, 10 * 1000))
+            this.setTimerFn(setInterval(turnOn, 12 * 1000))
         }
     }
 
@@ -157,12 +236,24 @@ export default class OrderScreen extends React.Component {
                     :
                     <ActivityIndicator style={{ flex: 1 }} />
             }
+            {
+                this.state.order ? this.renderButtonByStatus() : null
+            }
             <TouchableOpacity
-                style={styles.toggleButton}
-                onPress={this.togglePolyline.bind(this)}>
-                <Text style={styles.toggleButtonText}>
+                activeOpacity={1}
+                style={[styles.button, styles.statusButton]}>
+                <Text style={[styles.buttonText, styles.statusButtonText]}>
                     {
-                        (this.state.polyline ? 'Hide' : 'See') + ' directions'
+                        this.state.order && `Status: ${this.state.order.STATUS}`
+                    }
+                </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+                style={styles.button}
+                onPress={this.togglePolyline.bind(this)}>
+                <Text style={styles.buttonText}>
+                    {
+                        (this.state.polyline ? 'Hide' : 'View') + ' directions'
                     }
                 </Text>
             </TouchableOpacity>
@@ -177,13 +268,13 @@ const styles = StyleSheet.create({
     mapView: {
         flex: 1
     },
-    toggleButtonText: {
+    buttonText: {
         color: "white",
         fontSize: 18,
         fontFamily: 'lowercase',
         textTransform: 'uppercase'
     },
-    toggleButton: {
+    button: {
         zIndex: 1,
         width: '90%',
         left: Layout.window.width * 0.1 / 2,
@@ -196,5 +287,19 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         marginVertical: 10,
     },
+    statusButton: {
+        backgroundColor: 'white',
+        bottom: 60
+    },
+    statusButtonText: {
+        color: Colors.tintColor
+    },
+    driverActionButton: {
+        backgroundColor: Colors.tintColor,
+        bottom: 120
+    },
+    driverActionText: {
+        color: 'white'
+    }
 
 })

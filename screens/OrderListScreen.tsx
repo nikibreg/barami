@@ -1,19 +1,40 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import EmptyList from '../components/EmptyList';
 import { token } from '../constants/API';
 import Colors from '../constants/Colors';
 import Layout from '../constants/Layout';
+import NavigationService from '../constants/NavigationService';
 import Order from '../types/Order';
 export default class OrderListScreen extends React.Component {
     state = {
         orders: [],
         refreshing: false
     }
-
+    timer;
     componentWillMount() {
         this.getOrders()
-        setInterval(this.getOrders.bind(this), 10 * 1000)
+        this.didFocusSubscription = this.props.navigation.addListener(
+            'willFocus',
+            payload => {
+                console.log('settimer')
+                this.timer = setInterval(() => this.getOrders, 12 * 1000)
+            }
+        );
+
+        this.didBlurSubscription = this.props.navigation.addListener(
+            'willBlur',
+            payload => {
+                console.log('cleartimer')
+                clearInterval(this.timer)
+            }
+        );
+    }
+
+    componentWillUnmount() {
+        this.didFocusSubscription.remove();
+        this.didBlurSubscription.remove();
     }
 
     setOrders(orders) {
@@ -41,6 +62,7 @@ export default class OrderListScreen extends React.Component {
             .then(json => {
                 if (json) {
                     const { ORDERS } = json;
+                    console.log(ORDERS)
                     try {
                         this.setOrders(ORDERS)
                     } catch (error) {
@@ -52,62 +74,63 @@ export default class OrderListScreen extends React.Component {
     }
 
     goToOrder(order: Order) {
-        this.props.navigation.navigate('OrderScreen', {
+        NavigationService.replace('OrderScreen', {
             orderId: order.ID
         })
     }
 
-    renderOrders() {
-        return this.state.orders.map((order: Order, i) => {
-            return (
-                <TouchableOpacity
-                    key={i}
-                    activeOpacity={0.6}
-                    onPress={() => this.goToOrder(order)}
-                    style={styles.listItem}>
-                    <View style={styles.statusView}>
-                        <View style={[styles.statusIconContainer, styles.CargoStatusIcon, styles.center]}>
-                            <Ionicons style={styles.statusIcon}
-                                name={'ios-cube'} />
-                        </View>
-                        <Text style={styles.statusText}>{order.TO_CITY}</Text>
+    renderOrder(order, i) {
+        return (
+            <TouchableOpacity
+                key={i}
+                activeOpacity={0.6}
+                onPress={() => this.goToOrder(order)}
+                style={styles.listItem}>
+                <View style={styles.statusView}>
+                    <View style={[styles.statusIconContainer, styles.CargoStatusIcon, styles.center]}>
+                        <Ionicons style={styles.statusIcon}
+                            name={'ios-cube'} />
                     </View>
-                    <View style={{ flex: 1 }}>
-                        <Text style={styles.textViewContainerHeading}>
-                            {order.STATUS}
-                        </Text>
-                        <View style={{ display: "flex", flexDirection: "row" }}>
-                            <Text style={styles.locationText}>
-                                {new Date(order.INIT_TIME).toLocaleDateString()}
-                            </Text>
-                        </View>
-                        <Text style={styles.positiveBalanceText}>
-                            {order.TO_ADDRESS}
+                    <Text style={styles.statusText}>{order.TO_CITY}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                    <Text style={styles.textViewContainerHeading}>
+                        {order.STATUS}
+                    </Text>
+                    <View style={{ display: "flex", flexDirection: "row" }}>
+                        <Text style={styles.locationText}>
+                            {new Date(order.INIT_TIME).toLocaleDateString()}
                         </Text>
                     </View>
-                    <View style={[styles.center, { width: 50 }]}>
-                        <Ionicons size={30} color="#C6CCD1" name="ios-arrow-forward" />
-                    </View>
-                </TouchableOpacity>
+                    <Text style={styles.positiveBalanceText}>
+                        {order.TO_ADDRESS}
+                    </Text>
+                </View>
+                <View style={[styles.center, { width: 50 }]}>
+                    <Ionicons size={30} color="#C6CCD1" name="ios-arrow-forward" />
+                </View>
+            </TouchableOpacity>
 
-            )
-        })
+        )
     }
 
     render() {
         return (
-            <ScrollView
+            <FlatList
+                renderItem={({ item, index }) => this.renderOrder(item, index)}
+                data={this.state.orders}
+                ListEmptyComponent={
+                    <EmptyList
+                        source={require('../assets/images/illustrations/no-offers.png')}
+                        text='No offers' />
+                }
                 refreshControl={
                     <RefreshControl
                         refreshing={this.state.refreshing}
                         onRefresh={this.getOrders.bind(this)}
                     />
                 }
-                style={styles.container} >
-                {
-                    this.renderOrders()
-                }
-            </ScrollView>
+                style={styles.container} />
         )
     }
 }

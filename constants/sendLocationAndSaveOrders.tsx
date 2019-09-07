@@ -17,7 +17,6 @@ export default async function sendLocation() {
                     method: 'post'
                 })
                     .then((r) => {
-                        // console.log(r.status)
                         r.json()
                             .then(async (json) => {
                                 const { ORDERS, OFFERS } = json

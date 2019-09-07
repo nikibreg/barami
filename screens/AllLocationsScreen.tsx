@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { StyleSheet } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { getPackages } from '../constants/API';
@@ -22,23 +22,41 @@ export default class AllLocationsScreen extends React.Component {
         this.setState({ markers })
     }
 
+    timer;
     componentWillMount() {
         navigator.geolocation.getCurrentPosition(position => this.setRegion(position.coords))
 
         if (!this.state.markers) {
             getPackages()
-            .then(packages => this.setPackages(packages))
-            setInterval(() => {
-                getPackages()
                 .then(packages => this.setPackages(packages))
-            }, 10 * 1000)
+            this.didFocusSubscription = this.props.navigation.addListener(
+                'willFocus',
+                payload => {
+                    console.log('settimer')
+                    this.timer = setInterval(() => {
+                        getPackages()
+                            .then(packages => this.setPackages(packages))
+                    }, 12 * 1000)
+                }
+            );
         }
 
+        this.didBlurSubscription = this.props.navigation.addListener(
+            'willBlur',
+            payload => {
+                console.log('cleartimer')
+                clearInterval(this.timer)
+            }
+        );
+    }
+
+    componentWillUnmount() {
+        this.didFocusSubscription.remove();
+        this.didBlurSubscription.remove();
     }
 
 
     setPackages(packages) {
-        console.log('inside setpackages')
         let markers = packages
             .filter(pkg => pkg.LAT && pkg.LONG)
             .map(pkg => {
@@ -67,7 +85,6 @@ export default class AllLocationsScreen extends React.Component {
         return (
             <MapView style={styles.mapView} key='5uxzw0c56bl368163'
                 showsUserLocation={true}
-                followsUserLocation={true}
                 region={
                     this.state.region ? {
                         ...this.state.region,

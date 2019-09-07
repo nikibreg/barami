@@ -75,6 +75,25 @@ export default class PackageScreen extends React.Component {
         })
         BackHandler.addEventListener('hardwareBackPress', this.handleBackPress.bind(this))
         this.setButtonType()
+
+
+        const pkg: Package = this.props.navigation.getParam('pkg');
+        const marker = {
+            latitude: +pkg.LAT,
+            longitude: +pkg.LONG,
+            title: pkg.LOCATION
+        }
+        if (!this.state.showMap) {
+            if (marker.latitude && marker.longitude) {
+                this.setState({ showMap: true, initialRegion: marker })
+                this.onRegionChangeComplete(marker)
+            } else {
+                window.navigator.geolocation.getCurrentPosition(position => {
+                    this.setState({ showMap: true, initialRegion: position.coords })
+                    this.onRegionChangeComplete(position.coords)
+                })
+            }
+        }
     }
 
     componentWillUnmount() {
@@ -93,10 +112,7 @@ export default class PackageScreen extends React.Component {
 
     onRegionChangeCompleteDebounced
     onRegionChangeComplete(region) {
-        const { latitude, longitude } = this.state.markerLocation
-        this.setState({
-            markerLocation: region
-        });
+        const { latitude, longitude } = region
         this.getAddressByLatLng(latitude, longitude)
             .then(addresses => {
                 const closestMatch = addresses.results[0].formatted_address;
@@ -110,7 +126,8 @@ export default class PackageScreen extends React.Component {
                     REGION,
                     CITY,
                     COUNTRY,
-                    disabledButton: false
+                    disabledButton: false,
+                    markerLocation: region
                 });
                 (this.state)
             })
@@ -150,7 +167,6 @@ export default class PackageScreen extends React.Component {
         body.append('long', long)
         this.getRates(this.props.navigation.getParam('pkg'))
             .then(async (rates) => {
-                console.log(rates)
                 this.props.navigation.navigate("DeliveryTariffScreen", {
                     body,
                     ADDR,
@@ -180,7 +196,7 @@ export default class PackageScreen extends React.Component {
         const latlng = `${latitude}, ${longitude}`
         const input = this.state.locationInputValue;
         const apiKey = 'AIzaSyB8XZKE5kUzfCnQw9eichhuolFToO_I2rM'
-        const radius = 10 * 1000
+        const radius = 12 * 1000
         const endpoint = `https://maps.googleapis.com/maps/api/place/autocomplete/json?radius=${radius}&key=${apiKey}&location=${latlng}&input=${input}&language=en`
         return fetch(endpoint)
             .then(r => r.json())
@@ -334,7 +350,6 @@ export default class PackageScreen extends React.Component {
         const pkg: Package = this.props.navigation.getParam('pkg')
         const pkgIndex = this.orders.map(order => order.TRACKING_ID).findIndex(id => id === pkg.ID)
         const order = this.orders[pkgIndex]
-        console.log(pkgIndex, this.orders, order, pkg)
         this.props.navigation.navigate('OrderScreen', {
             orderId: order.ID
         })
@@ -361,7 +376,7 @@ export default class PackageScreen extends React.Component {
                                 ?
                                 'Start Delivery'
                                 :
-                                'See Order Status'
+                                'View Order Status'
                         }
                     </Text>
                 </TouchableOpacity>
@@ -377,18 +392,6 @@ export default class PackageScreen extends React.Component {
             latitude: +pkg.LAT,
             longitude: +pkg.LONG,
             title: pkg.LOCATION
-        }
-
-        let initialRegion;
-
-        if (!this.state.showMap) {
-            if (marker.latitude && marker.longitude) {
-                this.setState({ showMap: true, initialRegion: marker })
-            } else {
-                window.navigator.geolocation.getCurrentPosition(position => {
-                    this.setState({ showMap: true, initialRegion: position.coords })
-                })
-            }
         }
 
         return (

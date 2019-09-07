@@ -1,20 +1,21 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Image, Platform, TouchableOpacity } from 'react-native';
-import { createStackNavigator, createBottomTabNavigator } from 'react-navigation';
+import { createBottomTabNavigator, createStackNavigator } from 'react-navigation';
 import { createDrawerNavigator, DrawerActions } from 'react-navigation-drawer';
 import SideMenu from '../components/SideMenu';
 import AllLocationsScreen from '../screens/AllLocationsScreen';
 import AuthLoadingScreen from '../screens/AuthLoadingScreen';
 import DeliveryTariffScreen from '../screens/DeliveryTariffScreen';
 import LoginScreen from '../screens/LoginScreen';
+import OfferIsTakenScreen from '../screens/OfferIsTakenScreen';
+import OfferListScreen from '../screens/OfferListScreen';
+import OfferMapScreen from '../screens/OfferMapScreen';
 import OfferScreen from '../screens/OfferScreen';
 import OrderListScreen from '../screens/OrderListScreen';
 import OrderScreen from '../screens/OrderScreen';
 import PackageListScreen from '../screens/PackageListScreen';
 import PackageScreen from '../screens/PackageScreen';
-import OfferListScreen from '../screens/OfferListScreen'
-import OfferIsTakenScreen from '../screens/OfferIsTakenScreen';
 
 const config = Platform.select({
   web: { headerMode: 'screen' },
@@ -23,7 +24,7 @@ const config = Platform.select({
 
 const drawerNavigationOptions = ({ navigation }) => ({
   headerLeft: ((a) => {
-    const mainScreens = ["PackagesNavigator", "OrderListScreen", "OfferListScreen"]
+    const mainScreens = ["PackagesNavigator", "OrderListScreen", "OffersNavigator"]
     const { routeName } = a.scene.route
 
     if (mainScreens.includes(routeName)) {
@@ -80,6 +81,10 @@ OfferListScreen.navigationOptions = {
   title: 'My Offers'
 }
 
+OfferMapScreen.navigationOptions = {
+  title: 'Offers Map'
+}
+
 const PackagesNavigator = createBottomTabNavigator({
   PackageListScreen: {
     screen: PackageListScreen,
@@ -96,22 +101,44 @@ const PackagesNavigator = createBottomTabNavigator({
         <Ionicons size={25} color={tintColor} name='ios-globe' />
       )
     }
-  }
+  },
 }, {
-  animationEnabled: true,
+    animationEnabled: true,
     swipeEnabled: true,
-    lazy: true
+    // lazy: true
+  })
+
+const OffersNavigator = createBottomTabNavigator({
+  OfferListScreen: {
+    screen: OfferListScreen,
+    navigationOptions: {
+      tabBarIcon: ({ focused, horizontal, tintColor }) => (
+        <Ionicons size={25} color={tintColor} name='ios-pin' />
+      )
+    }
+  },
+  OfferMapScreen: {
+    screen: OfferMapScreen,
+    navigationOptions: {
+      tabBarIcon: ({ focused, horizontal, tintColor }) => (
+        <Ionicons size={25} color={tintColor} name='ios-globe' />
+      )
+    }
+  },
+}, {
+    animationEnabled: true,
+    swipeEnabled: true,
   })
 
 const HomeStack = createStackNavigator(
   {
     PackagesNavigator,
     PackageScreen,
-    OfferListScreen,
-    OfferScreen,
-    OfferIsTakenScreen,
     OrderListScreen,
     OrderScreen,
+    OffersNavigator,
+    OfferScreen,
+    OfferIsTakenScreen,
 
     DeliveryTariffScreen,
   },

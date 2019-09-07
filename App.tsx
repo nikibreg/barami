@@ -3,7 +3,7 @@ import { AppLoading } from 'expo';
 import * as Font from 'expo-font';
 import React, { useState } from 'react';
 import { Platform, StatusBar, StyleSheet, View } from 'react-native';
-import { userInfo, isTrue } from './constants/API';
+import { isTrue, userInfo } from './constants/API';
 import NavigationService from './constants/NavigationService';
 import sendLocation from './constants/sendLocationAndSaveOrders';
 import AppNavigator from './navigation/AppNavigator';
@@ -62,6 +62,14 @@ function handleFinishLoading(setLoadingComplete) {
   setLoadingComplete(true);
 }
 
+const constantMock = window.fetch;
+window.fetch = function (u) {
+  if (!u.includes('logs')) {
+    console.log('just fetched', u)
+  }
+  return constantMock.apply(this, arguments)
+}
+
 console.disableYellowBox = true;
 
 const sendLocationAsDriver = () => {
@@ -77,7 +85,7 @@ const sendLocationAsDriver = () => {
     })
 }
 
-setInterval(sendLocationAsDriver, 10 * 1000)
+setInterval(sendLocationAsDriver, 12 * 1000)
 
 const styles = StyleSheet.create({
   container: {

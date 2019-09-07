@@ -2,11 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import EmptyList from '../components/EmptyList';
-import { token } from '../constants/API';
+import { getOffers } from '../constants/API';
 import Colors from '../constants/Colors';
 import Layout from '../constants/Layout';
+import NavigationService from '../constants/NavigationService';
 import Offer from '../types/Offer';
-
 export default class OfferListScreen extends React.Component {
     state = {
         offers: [],
@@ -19,20 +19,11 @@ export default class OfferListScreen extends React.Component {
 
     async getOffers() {
         this.toggleRefreshing()
-        const endpoint = 'https://baramiwarehouse.com/UserApiController/offerlist';
-        const body = new FormData();
-        const TOKEN = await token()
-        body.append('TOKEN', TOKEN);
-        return fetch(endpoint, {
-            method: 'post',
-            body
-        })
-            .then(r => r.json())
+        getOffers()
             .then(json => {
                 const { OFFERS } = json;
                 if (OFFERS) {
                     this.setState({ offers: OFFERS })
-                    console.log(OFFERS)
                 }
                 this.toggleRefreshing()
             })
@@ -42,13 +33,34 @@ export default class OfferListScreen extends React.Component {
         this.setState({ refreshing: !this.state.refreshing })
     }
 
+
+    timer;
     componentWillMount() {
         this.getOffers()
-        setInterval(this.getOffers.bind(this), 10 * 1000)
+        this.didFocusSubscription = this.props.navigation.addListener(
+            'willFocus',
+            payload => {
+                console.log('settimer')
+                this.timer = setInterval(this.getOffers, 12 * 1000)
+            }
+        );
+
+        this.didBlurSubscription = this.props.navigation.addListener(
+            'willBlur',
+            payload => {
+                console.log('cleartimer')
+                clearInterval(this.timer)
+            }
+        );
+    }
+
+    componentWillUnmount() {
+        this.didFocusSubscription.remove();
+        this.didBlurSubscription.remove();
     }
 
     goToOffer(offer: Offer) {
-        this.props.navigation.navigate('OfferScreen', {
+        NavigationService.replace('OfferScreen', {
             offer
         })
     }
