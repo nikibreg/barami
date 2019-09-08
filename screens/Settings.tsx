@@ -3,6 +3,7 @@ import { StyleSheet, Switch, Text, View } from 'react-native';
 import { SettingsData, SettingsScreen as RNSS } from "react-native-settings-screen";
 import { logout } from '../constants/API';
 import { Linking } from 'expo';
+const { version } = require('../app.json').expo
 
 const data: SettingsData = [
     {
@@ -90,7 +91,7 @@ const data: SettingsData = [
             >
                 App made with ❤️ by {<Text style={{ color: 'blue' }}>Niki Bregvadze</Text>}
                 {"\n"}
-                v1.0.0
+                v{version}
             </Text>
         ),
     },

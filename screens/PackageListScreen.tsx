@@ -61,7 +61,7 @@ export default class PackageListScreen extends React.Component {
 
 
     goToDetails(pkg: Package) {
-        NavigationService.replace("PackageScreen", {
+        NavigationService.navigate("PackageScreen", {
             pkg
         })
     }

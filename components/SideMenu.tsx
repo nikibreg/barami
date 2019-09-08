@@ -111,9 +111,11 @@ export default class SideMenu extends React.Component {
                         <Text style={styles.coverName}>
                             {this.state.userInfo && this.state.userInfo.NAME}
                         </Text>
-                        <Text style={styles.driverTag}>
-                            DRIVER
-                        </Text>
+                        {
+                            this.state.userInfo && isTrue(this.state.userInfo.DRIVER)
+                                ? <Text style={styles.driverTag}>DRIVER</Text>
+                                : null
+                        }
                         <Text style={styles.coverEmail}>
                             {this.state.userInfo && this.state.userInfo.EMAIL}
                         </Text>
@@ -157,7 +159,7 @@ const styles = StyleSheet.create({
         flex: 1
     },
     cover: {
-        // backgroundColor: Colors.darkTint,
+        backgroundColor: Colors.tintColor,
         height: 160,
     },
     coverTextsContainer: {
@@ -172,20 +174,21 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.tintColor,
         alignItems: 'center'
     },
-    coverName: { 
-        color: Colors.darkTint, 
-        fontSize: 30 
+    coverName: {
+        color: 'white',
+        fontSize: 30
     },
     driverTag: {
-        backgroundColor: Colors.tintColor,
+        backgroundColor: 'white',
         paddingVertical: 5,
         paddingHorizontal: 10,
-        color: 'white',
+        color: Colors.tintColor,
         borderRadius: 20,
-        fontSize: 12
+        fontSize: 12,
+        marginVertical: 2
     },
     coverEmail: {
-        color: Colors.darkTint,
+        color: 'white',
         fontSize: 12
     },
     button: {
@@ -218,12 +221,12 @@ const styles = StyleSheet.create({
         justifyContent: 'center'
     },
     currencyAmount: {
-        fontSize: 12,
+        fontSize: 15,
         fontWeight: 'bold',
         color: 'white'
     },
     currencyIcon: {
-        fontSize: 12,
+        fontSize: 15,
         marginRight: 2,
         fontWeight: 'bold',
         color: 'white',

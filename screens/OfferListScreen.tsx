@@ -60,7 +60,7 @@ export default class OfferListScreen extends React.Component {
     }
 
     goToOffer(offer: Offer) {
-        NavigationService.replace('OfferScreen', {
+        NavigationService.navigate('OfferScreen', {
             offer
         })
     }

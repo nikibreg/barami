@@ -74,7 +74,7 @@ export default class OrderListScreen extends React.Component {
     }
 
     goToOrder(order: Order) {
-        NavigationService.replace('OrderScreen', {
+        NavigationService.navigate('OrderScreen', {
             orderId: order.ID
         })
     }
