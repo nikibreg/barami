@@ -16,7 +16,7 @@ export default function PackageScreenMap(props) {
                 {
                     (
                         <MapView
-                            key='5uxzw0c56bl368163'
+                            key='AIzaSyB8XZKE5kUzfCnQw9eichhuolFToO_I2rM'
                             style={styles.mapView}
                             showsUserLocation={true}
                             onRegionChange={onRegionChange}

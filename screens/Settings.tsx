@@ -65,18 +65,6 @@ const data: SettingsData = [
         type: 'CUSTOM_VIEW',
         render: () => (
             <Text
-                onPress={
-                    () => {
-                        Linking.canOpenURL("fb://facewebmodal/f?href=https://www.facebook.com/nikibreg").then(supported => {
-                            if (supported) {
-                                return Linking.openURL("fb://facewebmodal/f?href=https://www.facebook.com/nikibreg");
-                            } else {
-                                return Linking.openURL("https://www.facebook.com/nikibreg");
-                            }
-                        })
-
-                    }
-                }
                 style={{
                     alignSelf: 'center',
                     justifyContent: 'center',
@@ -89,7 +77,7 @@ const data: SettingsData = [
                     textAlign: 'center'
                 }}
             >
-                App made with ❤️ by {<Text style={{ color: 'blue' }}>Niki Bregvadze</Text>}
+                Barami
                 {"\n"}
                 v{version}
             </Text>

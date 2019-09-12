@@ -100,7 +100,7 @@ export default class OfferMapScreen extends React.Component {
     render() {
 
         return (
-            <MapView style={styles.mapView} key='5uxzw0c56bl368163'
+            <MapView style={styles.mapView} key='AIzaSyB8XZKE5kUzfCnQw9eichhuolFToO_I2rM'
                 showsUserLocation={true}
                 region={this.state.region}
             >

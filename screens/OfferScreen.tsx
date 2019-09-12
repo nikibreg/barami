@@ -71,7 +71,7 @@ export default class OfferScreen extends React.Component {
                 <MapView
                     style={styles.mapView}
                     initialRegion={toRegion}
-                    key='5uxzw0c56bl368163'>
+                    key='AIzaSyB8XZKE5kUzfCnQw9eichhuolFToO_I2rM'>
                     <Marker pinColor='blue' coordinate={fromRegion} />
                     <Marker pinColor='red' coordinate={toRegion} />
                 </MapView>
