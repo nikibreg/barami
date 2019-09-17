@@ -3,7 +3,7 @@
     "name": "Barami",
     "slug": "Barami",
     "privacy": "public",
-    "sdkVersion": "34.0.0",
+    "sdkVersion": "33.0.0",
     "platforms": [
       "ios",
       "android",
@@ -36,6 +36,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.barami.bride",
       "config": {
+        "googleMapsApiKey": "AIzaSyB8XZKE5kUzfCnQw9eichhuolFToO_I2rM"
       }
     }
   }
