@@ -35,7 +35,11 @@ const drawerNavigationOptions = ({ navigation }) => ({
         </TouchableOpacity>
       )
     } else {
-      return <Ionicons size={30} onPress={() => navigation.goBack()} name="ios-arrow-back" />
+      return  (
+        <TouchableOpacity style={{ height: 30, width: 30 }} onPress={() => navigation.goBack(null)}>
+         <Ionicons size={30} onPress={() => navigation.goBack()} name="ios-arrow-back" />
+        </TouchableOpacity>
+      )
     }
 
   }),

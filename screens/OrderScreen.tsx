@@ -192,7 +192,7 @@ export default class OrderScreen extends React.Component {
             const turnOn = async () => {
                 const polyline = await getPolyline(this.state.initialRegion, this.state.toMarker)
                 this.setPolyline(polyline)
-            }
+            } 
             turnOn()
             this.setTimerFn(setInterval(turnOn, 12 * 1000))
         }
@@ -216,7 +216,7 @@ export default class OrderScreen extends React.Component {
                     <MapView
                         style={styles.mapView}
                         showsUserLocation={true}
-                        followsUserLocation={true}
+                        followsUserLocation={false}
                         initialRegion={{
                             ...this.state.initialRegion,
                             ...deltas

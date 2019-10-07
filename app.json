@@ -9,7 +9,7 @@
       "android",
       "web"
     ],
-    "version": "1.0.1",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "splash": {
@@ -25,7 +25,7 @@
     ],
     "android": {
       "package": "com.barami.bride",
-      "versionCode": 2,
+      "versionCode": 3,
       "config": {
         "googleMaps":{
           "apiKey": "AIzaSyB8XZKE5kUzfCnQw9eichhuolFToO_I2rM"
@@ -35,9 +35,15 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.barami.bride",
-      "config": {
+      "infoPlist":{
+        "NSLocationAlwaysUsageDescription": "This allows us to fetch info about your packages accurately and provide you with features like delivery tracking and package maps.",
+        "NSLocationWhenInUseUsageDescription": "This allows us to fetch info about your packages accurately and provide you with features like delivery tracking and package maps."
+      },
+      "config": { 
         "googleMapsApiKey": "AIzaSyB8XZKE5kUzfCnQw9eichhuolFToO_I2rM"
-      }
+      },
+      "buildNumber":"2"
+
     }
   }
 }

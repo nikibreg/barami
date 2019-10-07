@@ -30,6 +30,7 @@ export default function PackageScreenMap(props) {
                                 ...initialRegion,
                                 ...deltas
                             }}
+                            followsUserLocation={false }   
                         >
                             {
                                 hasMarker
