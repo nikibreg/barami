@@ -1,8 +1,8 @@
 import _ from 'lodash';
 import React from "react";
-import { BackHandler, Image, ImageBackground, StyleSheet, Text, TextInput, TouchableOpacity, View, AsyncStorage, ActivityIndicator } from "react-native";
+import { ActivityIndicator, BackHandler, Image, ImageBackground, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import PackageScreenMap from "../components/PackageScreenMap";
-import { hasNegativeBalance, token, isTrue } from "../constants/API";
+import { getRates, hasNegativeBalance, isTrue, token } from "../constants/API";
 import Colors from "../constants/Colors";
 import Layout from "../constants/Layout";
 import Package from "../types/Package";
@@ -133,19 +133,6 @@ export default class PackageScreen extends React.Component {
             })
     }
 
-    async getRates(pkg) {
-        const endpoint = 'https://baramiwarehouse.com/UserApiController/getRates';
-        const TOKEN = await token()
-        const { ID } = pkg
-        const body = new FormData();
-        body.append('TOKEN', TOKEN)
-        body.append('ID', ID)
-        return fetch(endpoint, {
-            method: 'POST',
-            body
-        })
-            .then(r => r.json())
-    }
 
     async chooseLocation() {
         const body = new FormData();
@@ -165,7 +152,7 @@ export default class PackageScreen extends React.Component {
         body.append('TO_COUNTRY', COUNTRY)
         body.append('lat', lat)
         body.append('long', long)
-        this.getRates(this.props.navigation.getParam('pkg'))
+        getRates(this.props.navigation.getParam('pkg'))
             .then(async (rates) => {
                 this.props.navigation.navigate("DeliveryTariffScreen", {
                     body,
@@ -335,7 +322,7 @@ export default class PackageScreen extends React.Component {
                 </View>
 
                 {
-                    this.renderButton()
+                    this.renderButtons()
                 }
             </View>
         )
@@ -355,33 +342,58 @@ export default class PackageScreen extends React.Component {
         })
     }
 
-    renderButton() {
-
+    renderButtons() {
+        const showPayButton = this.props.navigation.getParam('pkg').balance != 0;
         return (
-            this.state.buttonType
-                ?
-                <TouchableOpacity
-                    style={[styles.button]}
-                    onPress={
-                        this.state.buttonType === 'active'
-                            ?
-                            this.startChooseLocation.bind(this)
-                            :
-                            this.goToOrder.bind(this)
-                    }
-                >
-                    <Text style={[styles.buttonText]}>
-                        {
+            [
+                this.state.buttonType
+                    ?
+                    <TouchableOpacity
+                        key={0}
+                        style={[styles.button]}
+                        onPress={
                             this.state.buttonType === 'active'
                                 ?
-                                'Start Delivery'
+                                this.startChooseLocation.bind(this)
                                 :
-                                'View Order Status'
+                                this.goToOrder.bind(this)
                         }
-                    </Text>
-                </TouchableOpacity>
-                :
-                null
+                    >
+                        <Text style={[styles.buttonText]}>
+                            {
+                                this.state.buttonType === 'active'
+                                    ?
+                                    'Start Delivery'
+                                    :
+                                    'View Order Status'
+                            }
+                        </Text>
+                    </TouchableOpacity>
+                    :
+                    null
+                ,
+                showPayButton
+                    ?
+                    <TouchableOpacity
+                        key={1}
+                        style={[styles.button, styles.payButton]}
+                        onPress={
+                            () => {
+                                this.props.navigation.navigate('PayForPackageScreen', {
+                                    ADDR: '',
+                                    pkg: this.props.navigation.getParam('pkg')
+                                })
+                            }
+                        }
+                    >
+                        <Text style={[styles.buttonText, styles.payButtonText]}>
+                            Pay
+                        </Text>
+                    </TouchableOpacity>
+                    :
+                    null
+            ]
+
         )
     }
 
@@ -525,6 +537,14 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontFamily: 'lowercase',
         textTransform: 'uppercase'
+    },
+    payButton: {
+        backgroundColor: 'white',
+        borderColor: Colors.tintColor,
+        borderWidth: 1
+    },
+    payButtonText: {
+        color: Colors.tintColor
     },
     centerMarker: {
         position: 'absolute',

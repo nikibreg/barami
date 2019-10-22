@@ -111,3 +111,17 @@ export const getOffers = async () => {
     })
         .then(r => r.json())
 }
+
+export const getRates = async (pkg) => {
+    const endpoint = 'https://baramiwarehouse.com/UserApiController/getRates';
+    const TOKEN = await token()
+    const { ID } = pkg
+    const body = new FormData();
+    body.append('TOKEN', TOKEN)
+    body.append('ID', ID)
+    return fetch(endpoint, {
+        method: 'POST',
+        body
+    })
+        .then(r => r.json())
+}

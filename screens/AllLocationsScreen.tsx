@@ -4,8 +4,8 @@ import MapView, { Marker } from 'react-native-maps';
 import { getPackages } from '../constants/API';
 
 const deltas = {
-    latitudeDelta: 0.1,
-    longitudeDelta: 0.1,
+    latitudeDelta: 50,
+    longitudeDelta: 50,
 }
 
 export default class AllLocationsScreen extends React.Component {
@@ -84,8 +84,9 @@ export default class AllLocationsScreen extends React.Component {
 
         return (
             <MapView style={styles.mapView} key='AIzaSyB8XZKE5kUzfCnQw9eichhuolFToO_I2rM'
+                followsUserLocation={false}
                 showsUserLocation={true}
-                region={
+                initialRegion={
                     this.state.region ? {
                         ...this.state.region,
                         ...deltas

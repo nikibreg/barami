@@ -17,7 +17,7 @@ import OrderScreen from '../screens/OrderScreen';
 import PackageListScreen from '../screens/PackageListScreen';
 import PackageScreen from '../screens/PackageScreen';
 import SettingsScreen from '../screens/Settings';
-
+import PayForPackageScreen from '../screens/PayForPackageScreen';
 const config = Platform.select({
   web: { headerMode: 'screen' },
   default: {},
@@ -94,6 +94,10 @@ SettingsScreen.navigationOptions = {
   title: 'Settings'
 }
 
+PayForPackageScreen.navigationOptions = {
+  title: 'Pay For Package'
+}
+
 const PackagesNavigator = createBottomTabNavigator({
   PackageListScreen: {
     screen: PackageListScreen,
@@ -150,6 +154,7 @@ const HomeStack = createStackNavigator(
     OfferIsTakenScreen,
     DeliveryTariffScreen,
     SettingsScreen,
+    PayForPackageScreen
   },
   {
     defaultNavigationOptions: drawerNavigationOptions,

@@ -29,7 +29,6 @@ export default function DeliveryTariffScreen(props) {
     const isEnough = (key) => {
         const balance = +balances[key].amount
         const rate = +rates[rateKeys[key]]
-        return true
         return balance >= rate
     }
 
